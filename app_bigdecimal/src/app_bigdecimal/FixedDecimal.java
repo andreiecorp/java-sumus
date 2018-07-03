@@ -1,7 +1,9 @@
 package app_bigdecimal;
 
+import java.util.Arrays;
+
 /**
- * Если произошло переполнение, результат операции
+ * Р•СЃР»Рё РїСЂРѕРёР·РѕС€Р»Рѕ РїРµСЂРµРїРѕР»РЅРµРЅРёРµ, СЂРµР·СѓР»СЊС‚Р°С‚ РѕРїРµСЂР°С†РёРё
  * 
  * @author Engi Sumus
  *
@@ -15,55 +17,302 @@ public class FixedDecimal {
 	static final FixedDecimal OVERFLOW = new FixedDecimal(0, 0);
 
 	/**
-	 * Общее количество десятичных цифр в числе.
+	 * РћР±С‰РµРµ РєРѕР»РёС‡РµСЃС‚РІРѕ РґРµСЃСЏС‚РёС‡РЅС‹С… С†РёС„СЂ РІ С‡РёСЃР»Рµ.
 	 */
-	final int digits;
+	int digts;
 
 	/**
-	 * Количество десятичных цифр в дробной части.
+	 * РљРѕР»РёС‡РµСЃС‚РІРѕ РґРµСЃСЏС‚РёС‡РЅС‹С… С†РёС„СЂ РІ РґСЂРѕР±РЅРѕР№ С‡Р°СЃС‚Рё.
 	 */
-	final int digitsFractional;
+	int fracs;
 
 	/**
-	 * Представление десятичного рационального числа.
+	 * РџСЂРёР·РЅР°Рє РѕС‚СЂРёС†Р°С‚РµР»СЊРЅРѕРіРѕ С‡РёСЃР»Р°.
 	 */
-	final int[] n;
+	boolean negative;
 
-	protected FixedDecimal(int digitsInteger, int digitsFractional) {
-		if (digitsInteger < 0 || digitsFractional < 0)
+	/**
+	 * РџСЂРµРґСЃС‚Р°РІР»РµРЅРёРµ РґРµСЃСЏС‚РёС‡РЅРѕРіРѕ СЂР°С†РёРѕРЅР°Р»СЊРЅРѕРіРѕ С‡РёСЃР»Р°.
+	 */
+	int[] n;
+
+	/**
+	 * РЎРѕР·РґР°РЅРёРµ С‡РёСЃР»Р° РІ Р·Р°РґР°РЅРЅРѕРј С„РѕСЂРјР°С‚Рµ СЃРѕ Р·РЅР°С‡РµРЅРёРµРј "0".
+	 * 
+	 * @param digts РћР±С‰РµРµ РєРѕР»РёС‡РµСЃС‚РІРѕ РґРµСЃСЏС‚РёС‡РЅС‹С… С†РёС„СЂ РІ С‡РёСЃР»Рµ.
+	 * @param fracs РљРѕР»РёС‡РµСЃС‚РІРѕ РґРµСЃСЏС‚РёС‡РЅС‹С… С†РёС„СЂ РІ РґСЂРѕР±РЅРѕР№ С‡Р°СЃС‚Рё.
+	 */
+	public FixedDecimal(int digts, int fracs) {
+		if ((digts < fracs) || (fracs < 0))
 			throw new Error();
-		this.digits = digitsInteger + digitsFractional;
-		this.digitsFractional = digitsFractional;
-		int digitsDecimal = digitsInteger + digitsFractional;
-		int bits = 1 + (int) Math.round(0.5001 + digitsDecimal * P10_TO_P2);
-		int numberLength = (bits + Integer.SIZE - 1) / Integer.SIZE;
-		n = new int[numberLength];
-	}
-
-	public int get_overflow() {
-		return (digits == 0) ? 1 : 0;
+		this.digts = digts;
+		this.fracs = fracs;
+		n = new int[_n_length(digts)];
 	}
 
 	/**
-	 * @return Количество десятичных цифр в дробной части.
+	 * РџРѕР»СѓС‡РµРЅРёРµ СЂР°Р·РјРµСЂР° РјР°СЃСЃРёРІР°, РєРѕС‚РѕСЂС‹Р№ РјРѕР¶РµС‚ РІРјРµСЃС‚РёС‚СЊ С‚СЂРµР±СѓРµРјРѕРµ С‡РёСЃР»Рѕ.
+	 * 
+	 * @param digits РєРѕР»РёС‡РµСЃС‚РІРѕ РґРµСЃСЏС‚РёС‡РЅС‹С… С†РёС„СЂ.
+	 * @return СЂР°Р·РјРµСЂ РјР°СЃСЃРёРІР°.
+	 */
+	static int _n_length(int digits) {
+		int bits = 1 + (int) Math.round(0.5001 + digits * P10_TO_P2);
+		int len = (bits + Integer.SIZE - 1) / Integer.SIZE;
+		return len;
+	}
+
+	/**
+	 * РЎРѕР·РґР°РЅРёРµ РєРѕРїРёРё С‡РёСЃР»Р°.
+	 * 
+	 * @param fd РѕР±СЂР°Р·РµС† РґР»СЏ РєРѕРїРёСЂРѕРІР°РЅРёСЏ.
+	 */
+	public FixedDecimal(FixedDecimal fd) {
+		digts = fd.digts;
+		fracs = fd.fracs;
+		negative = fd.negative;
+		n = Arrays.copyOf(fd.n, fd.n.length);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		FixedDecimal fd = (FixedDecimal) obj;
+		if (digts != fd.digts)
+			return false;
+		if (fracs != fd.fracs)
+			return false;
+		if (negative != fd.negative)
+			return false;
+		if (!Arrays.equals(n, fd.n))
+			return false;
+		return true;
+	}
+
+	public void set_value_on_pwr10(int pwr10) {
+		// TODO
+	}
+
+	/**
+	 * Р—Р°РґР°РЅРёРµ Р·РЅР°С‡РµРЅРёСЏ РїРѕ С‚РµРєСЃС‚РѕРІРѕР№ СЃС‚СЂРѕРєРµ. РћС‚СЂРёС†Р°С‚РµР»СЊРЅС‹Рµ С‡РёСЃР»Р° РЅР°С‡РёРЅР°СЋС‚СЃСЏ СЃ "-".
+	 * 
+	 * @param text РўРµРєСЃС‚РѕРІРѕРµ РїСЂРµРґСЃС‚Р°РІР»РµРЅРёРµ С‡РёСЃР»Р°.
+	 */
+	public void set_value_on_text(String text) {
+		negative = text.startsWith("-");
+		if (negative)
+			text = text.substring(1);
+		int posPoint = text.indexOf(".");
+		int numDigFra;
+		if (posPoint < 0)
+			numDigFra = 0;
+		else { // РµСЃС‚СЊ РґСЂРѕР±РЅР°СЏ С‡Р°СЃС‚СЊ
+			numDigFra = text.length() - 1 - posPoint;
+			text = text.replace(".", "");
+		}
+		if (digts < text.length())
+			throw new Error();
+		if (fracs < numDigFra)
+			throw new Error();
+		// РџСЂРµРѕР±СЂР°Р·РѕРІР°С‚СЊ СЃС‚СЂРѕРєСѓ РёР· РґРµСЃСЏС‚РёС‡РЅС‹С… С†РёС„СЂ РІ "РґР»РёРЅРЅРѕРµ С†РµР»РѕРµ".
+		final int pp = 9; // РјР°РєСЃРёРјР°Р»СЊРЅРѕРµ РєРѕР»РёС‡РµСЃС‚РІРѕ С†РёС„СЂ РІ РѕРґРЅРѕР№ РїРѕСЂС†РёРё.
+		int pwr = 0; // СЃС‚РµРїРµРЅСЊ 10 РґР»СЏ РїРѕСЂС†РёРё.
+		int p = text.length(); // РїРѕР·РёС†РёСЏ РіСЂР°РЅРёС†С‹ РїРѕСЂС†РёРё.
+		while (true) {
+			int b = p - pp; // РїРѕР·РёС†РёСЏ РЅР°С‡Р°Р»Р° РїРѕСЂС†РёРё.
+			if (b < 0)
+				b = 0;
+			if (b >= p)
+				break;
+			// РїРѕСЂС†РёСЏ
+			String s = text.substring(b, p);
+			int x = Integer.parseInt(s);
+			_add_pwr(x, pwr);
+			//
+			p = b;
+			pwr += 9;
+		}
+	}
+
+	/**
+	 * РџСЂРµРґСЃС‚Р°РІР»РµРЅРёРµ Р·РЅР°С‡РµРЅРёСЏ РєР°Рє С‚РµРєСЃС‚РѕРІР°СЏ СЃС‚СЂРѕРєР°.
+	 * 
+	 * @return Р—РЅР°С‡РµРЅРёРµ СЃ СѓРґР°Р»С‘РЅРЅС‹РјРё РЅСѓР»СЏРјРё СЃРїСЂР°РІР° Рё СЃР»РµРІР°.
+	 */
+	public String get_value_as_text() {
+		if (is_overflow())
+			return "OVERFLOW";
+		final int pw = 1000 * 1000 * 1000;
+		FixedDecimal fd = new FixedDecimal(this);
+		//
+		String text = "";
+		int res = _div_res(pw);
+
+		// TODO
+
+		if (fracs > 0) {
+			int posPoint = digts - fracs;
+			int numDigFra = fracs;
+			int numDig = digts;
+			while (numDigFra > 1) {
+				if (text.charAt(numDig - 1) != '0')
+					break;
+				numDigFra--;
+				numDig--;
+			}
+			text = text.substring(0, numDig);
+
+			text = text.substring(0, posPoint) + "." + text.substring(posPoint, text.length());
+
+		}
+		if (negative)
+			text = "-" + text;
+		return text;
+	}
+
+	public boolean is_overflow() {
+		return (digts == 0);
+	}
+
+	public boolean is_negative() {
+		return negative;
+	}
+
+	public boolean is_zero() {
+		if (is_overflow())
+			return false;
+		for (int i = 0; i < n.length; i++)
+			if (n[i] != 0)
+				return false;
+		return true;
+	}
+
+	public void set_negative(boolean negative) {
+		this.negative = negative;
+	}
+
+	/**
+	 * РР·РјРµРЅРёС‚СЊ С„РѕСЂРјР°С‚ С‡РёСЃР»Р°: РєРѕР»РёС‡РµСЃС‚РІРѕ С†РёС„СЂ РІ РґСЂРѕР±РЅРѕР№ С‡Р°СЃС‚Рё. РџСЂРё СЃРѕРєСЂР°С‰РµРЅРёРё
+	 * РєРѕР»РёС‡РµСЃС‚РІР° С†РёС„СЂ РґСЂРѕР±РЅРѕР№ С‡Р°СЃС‚Рё РїСЂРѕРёР·РІРѕРґРёС‚СЃСЏ РѕРєСЂСѓРіР»РµРЅРёРµ.
+	 * 
+	 * @param fracs РЅРѕРІРѕРµ РєРѕР»РёС‡РµСЃС‚РІРѕ С†РёС„СЂ РґСЂРѕР±РЅРѕР№ С‡Р°СЃС‚Рё
+	 */
+	public void set_format_fractional(int fracs) {
+		if (this.fracs > fracs) {
+			int digts2del = this.fracs - fracs;
+			FixedDecimal fd = new FixedDecimal(digts2del + 1, 0);
+			fd.set_value_on_pwr10(digts2del);
+			div(fd);
+			this.fracs = fracs;
+			return;
+		}
+		if (this.fracs < fracs) {
+			int digts2add = fracs - this.fracs;
+			FixedDecimal fd = new FixedDecimal(digts2add + 1, 0);
+			fd.set_value_on_pwr10(digts2add);
+			mul(fd);
+			this.fracs = fracs;
+			return;
+		}
+	}
+
+	/**
+	 * РР·РјРµРЅРёС‚СЊ С„РѕСЂРјР°С‚ С‡РёСЃР»Р°. РџСЂРё СЃРѕРєСЂР°С‰РµРЅРёРё РєРѕР»РёС‡РµСЃС‚РІР° С†РёС„СЂ РґСЂРѕР±РЅРѕР№ С‡Р°СЃС‚Рё
+	 * РїСЂРѕРёР·РІРѕРґРёС‚СЃСЏ РѕРєСЂСѓРіР»РµРЅРёРµ.
+	 * 
+	 * @param digts РЅРѕРІРѕРµ РѕР±С‰РµРµ РєРѕР»РёС‡РµСЃС‚РІРѕ С†РёС„СЂ
+	 * @param fracs РЅРѕРІРѕРµ РєРѕР»РёС‡РµСЃС‚РІРѕ С†РёС„СЂ РґСЂРѕР±РЅРѕР№ С‡Р°СЃС‚Рё
+	 */
+	public void set_format_fractional(int digts, int fracs) {
+		if (this.fracs > fracs) {
+			int digts2del = this.fracs - fracs;
+			FixedDecimal fd = new FixedDecimal(digts2del + 1, 0);
+			div(fd);
+			this.fracs = fracs;
+		}
+		if (this.fracs < fracs) {
+			for (int digts2add = fracs - this.fracs; digts2add > 0; digts2add--)
+				_mul(10);
+			this.fracs = fracs;
+		}
+		if (this.digts != digts) {
+			int len = _n_length(digts);
+			if (n.length != len) {
+				int[] m = new int[len];
+				int cpy = len <= n.length ? len : n.length;
+				System.arraycopy(n, 0, m, 0, cpy);
+				n = m;
+			}
+			this.digts = digts;
+		}
+	}
+
+	/**
+	 * РџСЂРёР±Р°РІРёС‚СЊ РЅРµС„РѕСЂРјР°С‚РёСЂРѕРІР°РЅРЅРѕРµ С†РµР»РѕРµ СЃРѕ СЃС‚РµРїРµРЅСЊСЋ 10.
+	 * 
+	 * @param v   РЅРµС„РѕСЂРјР°С‚РёСЂРѕРІР°РЅРЅРѕРµ С†РµР»РѕРµ
+	 * @param pwr СЃС‚РµРїРµРЅСЊ 10.
+	 */
+	void _add_pwr(int v, int pwr) {
+		// TODO
+	}
+
+	/**
+	 * Р Р°Р·РґРµР»РёС‚СЊ РЅР° С†РµР»РѕРµ СЃ РїРѕР»СѓС‡РµРЅРёРµРј РѕСЃС‚Р°С‚РєР°.
+	 * 
+	 * @param d
+	 * @return
+	 */
+	int _div_res(int d) {
+		// TODO
+		return 0;
+	}
+
+	/**
+	 * Р Р°Р·РґРµР»РёС‚СЊ РЅР° С†РµР»РѕРµ СЃ РѕРєСЂСѓРіР»РµРЅРёРµРј РѕСЃС‚Р°С‚РєР°.
+	 * 
+	 * @param d
+	 * @return
+	 */
+	void _div_round(int d) {
+		// TODO
+	}
+
+	public static FixedDecimal create_on_text(String text, int digitsInteger, int digitsFractional) {
+		FixedDecimal r = new FixedDecimal(digitsInteger, digitsFractional);
+		boolean isNegSign = text.startsWith("-");
+		if (isNegSign)
+			text = text.substring(1);
+		int posPoint = text.indexOf(".");
+
+		int numDigFra = 0;
+		if (posPoint >= 0) { // РµСЃС‚СЊ РґСЂРѕР±РЅР°СЏ С‡Р°СЃС‚СЊ
+			numDigFra = text.length() - 1 - posPoint;
+			text = text.replace(".", "");
+		}
+
+		// TODO
+		throw new Error("not defined yet");
+
+	}
+
+	/**
+	 * @return РљРѕР»РёС‡РµСЃС‚РІРѕ РґРµСЃСЏС‚РёС‡РЅС‹С… С†РёС„СЂ РІ РґСЂРѕР±РЅРѕР№ С‡Р°СЃС‚Рё.
 	 */
 	public int get_digitsFractional() {
-		return digitsFractional;
+		return fracs;
 	}
 
 	/**
-	 * @return <b>false</b> если число неотрицательное, <b>true</b> если число
-	 *         отрицательное.
-	 */
-	public boolean get_sign() {
-		return n[n.length - 1] < 0;
-	}
-
-	/**
-	 * Получить текстовое представление числа без "лидирующих" и "завершающих"
-	 * нулей.
+	 * РџРѕР»СѓС‡РёС‚СЊ С‚РµРєСЃС‚РѕРІРѕРµ РїСЂРµРґСЃС‚Р°РІР»РµРЅРёРµ С‡РёСЃР»Р° Р±РµР· "Р»РёРґРёСЂСѓСЋС‰РёС…" Рё "Р·Р°РІРµСЂС€Р°СЋС‰РёС…"
+	 * РЅСѓР»РµР№.
 	 * 
-	 * @return Текстовое представление числа.
+	 * @return РўРµРєСЃС‚РѕРІРѕРµ РїСЂРµРґСЃС‚Р°РІР»РµРЅРёРµ С‡РёСЃР»Р°.
 	 */
 	public String get_number_as_text() {
 		// TODO
@@ -96,45 +345,16 @@ public class FixedDecimal {
 	}
 
 	void _mul(int v) {
-		boolean isNeg = get_sign();
-		boolean isNegArg = v < 0;
-//		if(isNeg)
 		// TODO
 	}
 
 	/**
-	 * Создание числа по текстовой строке. Отрицательные числа начинаются с "-".
+	 * РЎРѕР·РґР°РЅРёРµ С‡РёСЃР»Р° РїРѕ С†РµР»РѕРјСѓ.
 	 * 
-	 * @param text             Текстовое представление числа.
-	 * @param digitsInteger    Количество десятичных цифр в целой части.
-	 * @param digitsFractional Количество десятичных цифр в дробной части.
-	 * @return Полученное число.
-	 */
-	public static FixedDecimal create_on_text(String text, int digitsInteger, int digitsFractional) {
-		FixedDecimal r = new FixedDecimal(digitsInteger, digitsFractional);
-		boolean isNegSign = text.startsWith("-");
-		if (isNegSign)
-			text = text.substring(1);
-		int posPoint = text.indexOf(".");
-
-		int numDigFra = 0;
-		if (posPoint >= 0) { // есть дробная часть
-			numDigFra = text.length() - 1 - posPoint;
-			text = text.replace(".", "");
-		}
-
-		// TODO
-		throw new Error("not defined yet");
-
-	}
-
-	/**
-	 * Создание числа по целому.
-	 * 
-	 * @param integer          Целочисленное представление числа.
-	 * @param digitsInteger    Количество десятичных цифр в целой части.
-	 * @param digitsFractional Количество десятичных цифр в дробной части.
-	 * @return Полученное число.
+	 * @param integer          Р¦РµР»РѕС‡РёСЃР»РµРЅРЅРѕРµ РїСЂРµРґСЃС‚Р°РІР»РµРЅРёРµ С‡РёСЃР»Р°.
+	 * @param digitsInteger    РљРѕР»РёС‡РµСЃС‚РІРѕ РґРµСЃСЏС‚РёС‡РЅС‹С… С†РёС„СЂ РІ С†РµР»РѕР№ С‡Р°СЃС‚Рё.
+	 * @param digitsFractional РљРѕР»РёС‡РµСЃС‚РІРѕ РґРµСЃСЏС‚РёС‡РЅС‹С… С†РёС„СЂ РІ РґСЂРѕР±РЅРѕР№ С‡Р°СЃС‚Рё.
+	 * @return РџРѕР»СѓС‡РµРЅРЅРѕРµ С‡РёСЃР»Рѕ.
 	 */
 	public static FixedDecimal create_on_integer(long integer, int digitsInteger, int digitsFractional) {
 		// TODO
@@ -142,21 +362,14 @@ public class FixedDecimal {
 	}
 
 	/**
-	 * Изменение формата представления числа. Если количество цифр в дробной части
-	 * меньше чем раньше, будет произведено округление.
+	 * РР·РјРµРЅРµРЅРёРµ С„РѕСЂРјР°С‚Р° РїСЂРµРґСЃС‚Р°РІР»РµРЅРёСЏ С‡РёСЃР»Р°. Р•СЃР»Рё РєРѕР»РёС‡РµСЃС‚РІРѕ С†РёС„СЂ РІ РґСЂРѕР±РЅРѕР№ С‡Р°СЃС‚Рё
+	 * РјРµРЅСЊС€Рµ С‡РµРј СЂР°РЅСЊС€Рµ, Р±СѓРґРµС‚ РїСЂРѕРёР·РІРµРґРµРЅРѕ РѕРєСЂСѓРіР»РµРЅРёРµ.
 	 * 
-	 * @param digitsInteger    Количество десятичных цифр в целой части.
-	 * @param digitsFractional Количество десятичных цифр в дробной части.
-	 * @return Число в новом формате.
+	 * @param digitsInteger    РљРѕР»РёС‡РµСЃС‚РІРѕ РґРµСЃСЏС‚РёС‡РЅС‹С… С†РёС„СЂ РІ С†РµР»РѕР№ С‡Р°СЃС‚Рё.
+	 * @param digitsFractional РљРѕР»РёС‡РµСЃС‚РІРѕ РґРµСЃСЏС‚РёС‡РЅС‹С… С†РёС„СЂ РІ РґСЂРѕР±РЅРѕР№ С‡Р°СЃС‚Рё.
+	 * @return Р§РёСЃР»Рѕ РІ РЅРѕРІРѕРј С„РѕСЂРјР°С‚Рµ.
 	 */
 	public FixedDecimal change_format(int digitsInteger, int digitsFractional) {
-		// TODO
-		throw new Error("not defined yet");
-	}
-
-	public FixedDecimal neg() {
-		if (get_overflow() != 0)
-			return this;
 		// TODO
 		throw new Error("not defined yet");
 	}
