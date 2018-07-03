@@ -380,7 +380,9 @@ public class FixedDecimal {
 	}
 
 	public FixedDecimal sub(FixedDecimal n2) {
-		return add(n2.neg());
+		// return add(n2.neg());
+		// TODO
+		throw new Error("not defined yet");
 	}
 
 	public FixedDecimal mul(FixedDecimal n2) {
