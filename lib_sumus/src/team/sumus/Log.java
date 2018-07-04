@@ -1,0 +1,34 @@
+package team.sumus;
+
+import java.io.PrintStream;
+import java.time.LocalTime;
+
+public abstract class Log {
+	static PrintStream xout;
+
+	public static void setup(PrintStream xout) {
+		Log.xout = xout;
+	}
+
+	public static void message(String format, Object... args) {
+		String s = String.format(format, args);
+		System.out.print(s);
+		if (xout != null)
+			xout.print(s);
+	}
+
+	public static void message_time(String format, Object... args) {
+		String time = String.format("%tT ", LocalTime.now());
+		message(time + " ");
+		message(format, args);
+	}
+
+	public static void error(Exception e, String format, Object... args) {
+		if (e != null)
+			e.printStackTrace();
+		if (format != null)
+			message(format, args);
+		throw new Error();
+	}
+
+}
