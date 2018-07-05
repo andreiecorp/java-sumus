@@ -11,37 +11,70 @@ public class A {
 		test_LongInt();
 	}
 
-	public static void test_LongInt() {
-		Log.message_time(">> START TEST >>\n");
+	final static int maxNDigs = 200;
+	static Random rnd = new Random(42); // seed
+
+	static class Pair {
+		BigInteger big;
+		LongInteger lng;
+
 		//
-		Random rnd = new Random(42);
-		for (int i = 0; i < 10; i++) {
-			long n0 = rnd.nextLong();
-			long n1 = rnd.nextLong();
-			LongInt x0 = new LongInt(n0);
-			LongInt x1 = new LongInt(n1);
-			Log.message("nn= %s, %s\n", toSgnHex(n0), toSgnHex(n1));
-			Log.message("xx= %s, %s\n", x0.toString16(), x1.toString16());
-
-			n0 += n1;
-			x0.int_add(x1);
-			Log.message("nn= %s\n", toSgnHex(n0));
-			Log.message("xx= %s\n", x0.toString16());
-			
-			x0.is_zero();
-
-			Log.message("\n");
+		public void random() {
+			// создать случайное целое из массива байтов.
+			int nlen = rnd.nextInt(maxNDigs) + 1;
+			byte[] nval = new byte[nlen];
+			rnd.nextBytes(nval);
+			//
+			big = new BigInteger(nval);
+			LongInteger.transpose(nval);
+			lng = new LongInteger(nval);
 		}
 
+		String bigText;
+		String lngText;
+
+		public boolean equals_toString16() {
+			bigText = big.toString(16);
+			lngText = lng.toString16();
+			return bigText.equals(lngText);
+		}
+
+		public boolean add(Pair a, Pair b) {
+			big = a.big.add(b.big);
+			lng = a.lng.int_add(b.lng);
+			return equals_toString16();
+		}
+
+		public boolean sub(Pair a, Pair b) {
+			big = a.big.subtract(b.big);
+			lng = a.lng.int_sub(b.lng);
+			return equals_toString16();
+		}
+	}
+
+	public static void test_LongInt() {
+		Log.message_time(">> START TEST >>\n");
+		boolean ok = true;
 		//
+		Pair a = new Pair();
+		Pair b = new Pair();
+		Pair c = new Pair();
+		Pair d = new Pair();
+		// тест создания из массива
+		for (int i = 0; ok && (i < 1000); i++) {
+			a.random();
+			ok &= a.equals_toString16();
+			//
+			b.random();
+			c.add(a, b);
+			ok &= c.equals_toString16();
+			//
+			d.sub(a, b);
+			ok &= d.equals_toString16();
+		}
+
+		Log.message_time("test: %s\n", ok ? "passed" : "failed");
 		Log.message_time("<< FINIS TEST <<\n");
-
 	}
 
-	static String toSgnHex(long n) {
-		if (n >= 0)
-			return String.format("%x", n);
-		else
-			return String.format("-%x", -n);
-	}
 }
