@@ -1,44 +1,42 @@
 package team.sumus.Number;
 
+import java.nio.ByteBuffer;
 import java.util.Arrays;
 
-import team.sumus.Convert;
-
 public class LongNatural {
-	public static boolean debug = false;
 	// =========================================================================
 	// вспомогательные методы
 
 	/**
 	 * Получение количества значащих байтов числа.
 	 * 
-	 * @param num число
+	 * @param a число
 	 * @return Количество значащих байтов числа.
 	 */
-	public static int _byte_length(byte[] num) {
-		for (int i = num.length - 1; i >= 0; i--)
-			if (num[i] != 0)
-				return i + 1;
+	public static int numSizeByte(byte[] a) {
+		for (int i = 0; i < a.length; i++)
+			if (a[i] != 0)
+				return a.length - i;
 		return 0;
 	}
 
 	/**
 	 * Найти старший ненулевой бит. Если все биты нулевые, результат -1.
 	 * 
-	 * @param num число
+	 * @param a число
 	 * @return Индекс/степень старшего ненулевого бита.
 	 */
-	public static int _bit_highest(byte[] num) {
-		for (int i = num.length - 1; i >= 0; i--) {
-			byte b = num[i];
+	public static int numBitHighest(byte[] a) {
+		for (int i = 0; i < a.length; i++) {
+			byte b = a[i];
 			if (b == 0)
 				continue;
-			int j = 7;
+			int p = (a.length - i) * Byte.SIZE - 1;
 			while ((b & 0x80) == 0) {
 				b <<= 1;
-				j--;
+				p--;
 			}
-			return i * 8 + j;
+			return p;
 		}
 		return -1;
 	}
@@ -46,20 +44,20 @@ public class LongNatural {
 	/**
 	 * Найти младший ненулевой бит. Есил все биты нулевые, результат -1.
 	 * 
-	 * @param num число
+	 * @param a число
 	 * @return Индекс младшего ненулевого бита.
 	 */
-	public static int _bit_lowest(byte[] num) {
-		for (int i = 0; i < num.length; i++) {
-			byte b = num[i];
+	public static int numBitLowest(byte[] a) {
+		for (int i = a.length - 1; i >= 0; i--) {
+			byte b = a[i];
 			if (b == 0)
 				continue;
-			int j = 0;
+			int p = (a.length - 1 - i) * Byte.SIZE;
 			while ((b & 0x01) == 0) {
 				b >>= 1;
-				j++;
+				p++;
 			}
-			return i * 8 + j;
+			return p;
 		}
 		return -1;
 	}
@@ -69,7 +67,7 @@ public class LongNatural {
 	 * 
 	 * @param num число
 	 */
-	static void _inverse(byte[] num) {
+	static void numInverse(byte[] num) {
 		for (int i = 0; i < num.length; i++) {
 			num[i] = (byte) ~num[i];
 		}
@@ -78,102 +76,117 @@ public class LongNatural {
 	/**
 	 * Прибавление (беззнаковой) константы. Переполнение игнорируется.
 	 * 
-	 * @param num число
-	 * @param n   Прибавляемая константа.
-	 * @return перенос
+	 * @param a число
+	 * @param n Прибавляемая константа.
 	 */
-	static int _increment(byte[] num, byte n) {
-		int x = n & 0xFF;
-		for (int i = 0; i < num.length; i++) {
-			x += num[i] & 0xFF;
-			num[i] = (byte) (x & 0xFF);
-			x = (x >> Byte.SIZE) & 1;
+	static void numIncrement(byte[] a, int n) {
+		for (int i = a.length - 1; i >= 0; i--) {
+			n += a[i] & 0xFF;
+			a[i] = (byte) (n & 0xFF);
+			n = (n >> Byte.SIZE) & Integer.MAX_VALUE;
 		}
-		return x;
 	}
 
 	/**
 	 * Дополнение числа. Представляет разность нуля и этого числа.
 	 * 
-	 * @param num число
+	 * @param a число
 	 */
-	static void _complement(byte[] num) {
-		_inverse(num);
-		_increment(num, (byte) 1);
+	static void numComplement(byte[] a) {
+		numInverse(a);
+		numIncrement(a, (byte) 1);
 	}
 
 	/**
 	 * Перестановка байтов числа: первый-последний, второй-предпоследний, ...
 	 * 
-	 * @param num число
+	 * @param a число
 	 */
-	public static void reverseBytes(byte[] num) {
-		int cnt = num.length / 2;
+	public static void reverseBytes(byte[] a) {
+		int cnt = a.length / 2;
 		if (cnt <= 0)
 			return;
 		int i0 = 0;
-		int i1 = num.length - 1;
+		int i1 = a.length - 1;
 		for (int i = cnt; i > 0; i--) {
-			byte b0 = num[i0];
-			byte b1 = num[i1];
-			num[i0++] = b1;
-			num[i1--] = b0;
+			byte a0 = a[i0];
+			byte a1 = a[i1];
+			a[i0++] = a1;
+			a[i1--] = a0;
 		}
 	}
 
 	/**
 	 * Сложение двух чисел.
 	 * 
-	 * @param anum первое слагаемое, результат
-	 * @param bnum второе слагаемое
-	 * @return перенос
+	 * @param a первое слагаемое, результат
+	 * @param b второе слагаемое
 	 */
-	static int _add(byte[] anum, byte[] bnum) {
-		int lena = anum.length;
-		int lenb = bnum.length;
+	public static void numAdd(byte[] a, byte[] b) {
 		int z = 0;
-		for (int i = 0; i < lena; i++) {
-			int x = anum[i] & 0xFF;
-			int y = i < lenb ? bnum[i] & 0xFF : 0;
+		for (int i = a.length - 1, j = b.length - 1; i >= 0; i--, j--) {
+			int x = a[i] & 0xFF;
+			int y = j < 0 ? 0 : b[j] & 0xFF;
 			z += x + y;
-			anum[i] = (byte) (z & 0xFF);
+			a[i] = (byte) (z & 0xFF);
 			z = (z >> Byte.SIZE) & 1;
 		}
-		return z;
+	}
+
+	/**
+	 * Умножение двух чисел.
+	 * 
+	 * @param a первый множитель
+	 * @param b второй множитель
+	 * @param c результат
+	 */
+	public static void numMul(byte[] a, byte[] b, byte[] c) {
+		Arrays.fill(c, (byte) 0);
+		//
+		for (int i = a.length - 1; i >= 0; i--) {
+			int ma = a[i] & 0xFF;
+			int k = i;
+			int x = c[k] & 0xFF;
+			for (int j = b.length - 1; k >= 0; k--, j--) {
+				x += (c[k - 1] & 0xFF) << Byte.SIZE;
+				if (j >= 0) {
+					int mb = b[j] & 0xFF;
+					x += ma * mb;
+				}
+				c[k] = (byte) (x & 0xFF);
+				x >>= Byte.SIZE;
+			}
+		}
 	}
 
 	/**
 	 * Сдвиг влево/умножить на степень 2.
 	 * 
-	 * @param num число.
-	 * @param pwr количество битов сдвига, должно быть положительным.
+	 * @param a число.
+	 * @param p количество битов сдвига, должно быть положительным.
 	 */
-	static void _shl(byte[] num, int pwr) {
-		if (pwr < 0)
+	public static void numShl(byte[] a, int p) {
+		if (p < 0)
 			throw new Error();
-		if (pwr == 0)
+		if (p == 0)
 			return;
-
-		int p8 = pwr / Byte.SIZE; // размер байтового сдвига
-		int siz = num.length - p8;
+		int p8 = p / Byte.SIZE; // размер байтового сдвига
+		int siz = a.length - p8;
 		if (p8 > 0) { // по-байтовый сдвиг = [x8] битов
 			if (siz <= 0) { // сдвиг превышает размер
-				Arrays.fill(num, (byte) 0);
+				Arrays.fill(a, (byte) 0);
 				return;
 			}
-			System.arraycopy(num, 0, num, p8, siz);
-			Arrays.fill(num, 0, p8, (byte) 0);
+			System.arraycopy(a, p8, a, 0, siz);
+			Arrays.fill(a, siz, a.length, (byte) 0);
 		}
-		int p0 = pwr % Byte.SIZE;
+		int p0 = p % Byte.SIZE;
 		if (p0 > 0) { // по-битовый сдвиг = [0..7] битов
-			siz++;
-			int pp = Byte.SIZE - p0;
-			int i = 0;
 			int x = 0;
-			while (i < siz) {
-				x |= (num[i] & 0xFF) << Byte.SIZE; // взять старший байт
-				num[i++] = (byte) ((x >> pp) & 0xFF);
-				x >>= 8;
+			for (int i = siz - 1; i >= 0; i--) {
+				x |= (a[i] & 0xFF) << p0;
+				a[i] = (byte) (x & 0xFF);
+				x >>= Byte.SIZE;
 			}
 		}
 	}
@@ -181,50 +194,86 @@ public class LongNatural {
 	/**
 	 * Сдвиг вправо/поделить на степень 2.
 	 * 
-	 * @param num число.
-	 * @param pwr количество битов сдвига, должно быть положительным.
+	 * @param a число.
+	 * @param p количество битов сдвига, должно быть положительным.
 	 */
-	static void _shr(byte[] num, int pwr) {
-		if (pwr < 0)
+	public static void numShr(byte[] a, int p) {
+		if (p < 0)
 			throw new Error();
-		if (pwr == 0)
+		if (p == 0)
 			return;
-
-		int p8 = pwr / Byte.SIZE; // размер байтового сдвига
-		int siz = num.length - p8;
+		int p8 = p / Byte.SIZE; // размер байтового сдвига
+		int siz = a.length - p8;
 		if (p8 > 0) { // по-байтовый сдвиг = [x8] битов
 			if (siz <= 0) { // сдвиг превышает размер
-				Arrays.fill(num, (byte) 0);
+				Arrays.fill(a, (byte) 0);
 				return;
 			}
-			System.arraycopy(num, p8, num, 0, siz);
-			Arrays.fill(num, siz, num.length, (byte) 0);
+			System.arraycopy(a, 0, a, p8, siz);
+			Arrays.fill(a, 0, p8, (byte) 0);
 		}
-		int p0 = pwr % Byte.SIZE;
+		int p0 = p % Byte.SIZE;
 		if (p0 > 0) { // по-битовый сдвиг = [0..7] битов
-			int i = 0;
-			int j = 0;
-			int x = (num[i++] & 0xFF);
-			while (i < siz) {
-				x |= (num[i++] & 0xFF) << Byte.SIZE; // взять старший байт
-				num[j++] = (byte) ((x >> p0) & 0xFF);
-				x >>= 8;
+			int pm = Byte.SIZE - p0;
+			int x = 0;
+			for (int i = p8; i < a.length; i++) {
+				x |= (a[i] & 0xFF) << pm;
+				a[i] = (byte) ((x >> Byte.SIZE) & 0xFF);
+				x <<= Byte.SIZE;
 			}
-			num[j++] = (byte) ((x >> p0) & 0xFF);
 		}
 	}
 
 	// =========================================================================
-	public byte[] num;
+	byte[] num;
+
+	// =========================================================================
+	void _capacity(int len) {
+		if (len < 0)
+			throw new Error();
+		int dif = len - num.length;
+		if (dif == 0)
+			return;
+		byte[] n = new byte[len];
+		if (dif < 0)
+			System.arraycopy(num, -dif, n, 0, len);
+		else
+			System.arraycopy(num, 0, n, dif, num.length);
+		num = n;
+	}
+
+	/** Сокращение старших нулевых байтов. */
+	void _update() {
+		int len = numSizeByte(num);
+		if (len != num.length)
+			_capacity(len);
+	}
 
 	// =========================================================================
 	public LongNatural() {
-		num = new byte[0];
+		setZero();
 	}
 
 	public LongNatural(byte[] num) {
 		this.num = Arrays.copyOf(num, num.length);
-		update();
+		_update();
+	}
+
+	/** Задать нулевое значение. */
+	public void setZero() {
+		num = new byte[0];
+	}
+
+	/**
+	 * Задать примитивное значение.
+	 * 
+	 * @param v
+	 */
+	public void set(long v) {
+		ByteBuffer b = ByteBuffer.allocate(Long.BYTES);
+		b.putLong(v);
+		num = b.array();
+		_update();
 	}
 
 	// =========================================================================
@@ -247,28 +296,16 @@ public class LongNatural {
 		num = Arrays.copyOf(b.num, b.num.length);
 	}
 
-	public boolean zero() {
+	public boolean isZero() {
 		return num.length == 0;
 	}
 
-	/** Сокращение старших нулевых байтов. */
-	public void update() {
-		int len = _byte_length(num);
-		if (len == num.length)
-			return;
-		num = Arrays.copyOf(num, len);
+	public int sizeByte() {
+		return num.length;
 	}
 
-	/**
-	 * Задать значение числа из примитива <b>long</b>
-	 * 
-	 * @param v значение.
-	 */
-	public void set(long v) {
-		num = new byte[Long.BYTES];
-		for (int i = 0; i < num.length; i++)
-			num[i] = (byte) (v & 0xFF);
-		update();
+	public int sizeBit() {
+		return numBitHighest(num);
 	}
 
 	/**
@@ -276,40 +313,68 @@ public class LongNatural {
 	 * 
 	 * @param b Второе слагаемое.
 	 */
-	public void add_natural(LongNatural b) {
-		int lena = this.num.length;
-		int lenb = b.num.length;
-		if (lena < lenb)
-			num = Arrays.copyOf(num, lena = lenb);
-		int z = _add(this.num, b.num);
-		if (z != 0) {
-			num = Arrays.copyOf(num, lena + 1);
-			num[lena] = (byte) (z & 0xFF); // = 1
-		}
+	public void addNatural(LongNatural b) {
+		_capacity(Math.max(num.length, b.num.length) + 1);
+		numAdd(num, b.num);
+		_update();
 	}
 
 	/**
 	 * Умножение на степень 2 (сдвиг).
 	 * 
-	 * @param pwr Степень 2.
+	 * @param p Степень 2.
 	 */
-	public void shift(int pwr) {
-		if (pwr == 0) // Сдвиг нулевой ?
+	public void shift(int p) {
+		if (p == 0) // Сдвиг нулевой ?
 			return;
-		int numbits = _bit_highest(num)+1; // количество значащих битов до операции
+		int numbits = numBitHighest(num) + 1; // количество значащих битов до операции
 		if (numbits == 0) // Число == "0" ?
 			return;
 		//
-		if (pwr < 0) { // сдвиг вправо
-			pwr = -pwr;
-			_shr(num, pwr);
+		if (p < 0) { // сдвиг вправо
+			p = -p;
+			numShr(num, p);
 		} else { // сдвиг влево
-			int len = (numbits + pwr + Byte.SIZE - 1) / Byte.SIZE;
+			int len = (numbits + p + Byte.SIZE - 1) / Byte.SIZE;
 			if (len != num.length)
-				num = Arrays.copyOf(num, len);
-			_shl(num, pwr);
+				_capacity(len);
+			numShl(num, p);
 		}
-		update();
+		_update();
+	}
+
+	/**
+	 * Умножение.
+	 * 
+	 * @param b сомножитель.
+	 */
+	public void mulNatural(LongNatural b) {
+		if (isZero())
+			return;
+		if (b.isZero()) {
+			setZero();
+			return;
+		}
+		byte[] c_num = new byte[num.length + b.num.length];
+		numMul(num, b.num, c_num);
+		num = c_num;
+		_update();
+	}
+
+	public static String toHexString(byte[] a, boolean removeLeadingZeroes) {
+		if (a.length == 0)
+			return "0";
+		//
+		StringBuilder sb = new StringBuilder(a.length * 2);
+		for (int i = 0; i < a.length; i++)
+			sb.append(String.format("%02x", a[i]));
+		//
+		if (!removeLeadingZeroes)
+			return sb.toString();
+		for (int p = 0; p < sb.length(); p++)
+			if (sb.charAt(p) != '0')
+				return sb.substring(p);
+		return "0";
 	}
 
 	// =========================================================================
@@ -320,7 +385,7 @@ public class LongNatural {
 	 */
 	public String toString(int radix) {
 		if (radix == 16)
-			return Convert.bytes_to_string16(num, false);
+			return toHexString(num, true);
 		//
 		throw new Error("Argument isn't allowed");
 	}

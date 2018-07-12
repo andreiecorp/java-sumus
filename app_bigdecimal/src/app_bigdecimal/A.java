@@ -22,12 +22,16 @@ public class A {
 	//
 
 	public static class Big {
+		int pow;
+
 		BigInteger bn;
 		BigInteger bg;
 		LongNatural n;
 		LongInteger g;
 
 		public void copy(Big big) {
+			pow = big.pow;
+
 			bn = big.bn;
 
 			bg = big.bg;
@@ -42,6 +46,9 @@ public class A {
 
 	static void random(Big big) {
 		final int nonzero = 100;
+
+		big.pow = rnd.nextInt(2 * nonzero + 1) - nonzero;
+
 		int sign = rnd.nextInt(2 * nonzero + 1) - nonzero;
 		if (sign < 0)
 			sign = -1;
@@ -64,7 +71,6 @@ public class A {
 		big.bn = new BigInteger(1, num);
 		big.bg = new BigInteger(sign, num);
 		//
-		LongNatural.reverseBytes(num);
 		big.n = new LongNatural(num);
 		big.g = new LongInteger(sign, num);
 	}
@@ -112,16 +118,13 @@ public class A {
 			ok &= ne_print(c, p, i, pref + "copy");
 			//
 			c.bn = a.bn.add(b.bn);
-			c.n.add_natural(b.n);
+			c.n.addNatural(b.n);
 			ok &= ne_print(c, p, i, pref + "add");
 			//
-			if (i == 0)
-				Log.message("debug\n");
 			c.copy(a);
-			int pow = 9;
-			c.bn = a.bn.shiftLeft(pow);
-			c.n.shift(pow);
-			ok &= ne_print(c, p, i, pref + "shl");
+			c.bn = a.bn.shiftLeft(a.pow);
+			c.n.shift(a.pow);
+			ok &= ne_print(c, p, i, pref + "shift");
 		}
 	}
 
@@ -132,6 +135,10 @@ public class A {
 		boolean ok = true;
 		//
 		for (int i = 0; ok && (i < numIter); i++) {
+			if (i == 1)
+				Log.debug(true);
+			else
+				Log.debug(false);
 			random(a);
 			random(b);
 			ok &= ne_print(a, p, i, pref + "create");
@@ -140,9 +147,8 @@ public class A {
 			ok &= ne_print(c, p, i, pref + "copy");
 			//
 			c.bg = a.bg.add(b.bg);
-			c.g.add_integer(b.g);
+			c.g.addInteger(b.g);
 			ok &= ne_print(c, p, i, pref + "add");
-
 		}
 	}
 

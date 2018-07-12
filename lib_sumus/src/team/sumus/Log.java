@@ -5,9 +5,14 @@ import java.time.LocalTime;
 
 public abstract class Log {
 	static PrintStream xout;
+	static boolean debug = false;
 
 	public static void setup(PrintStream xout) {
 		Log.xout = xout;
+	}
+
+	public static void debug(boolean on) {
+		debug = on;
 	}
 
 	public static void message(String format, Object... args) {
@@ -15,6 +20,11 @@ public abstract class Log {
 		System.out.print(s);
 		if (xout != null)
 			xout.print(s);
+	}
+
+	public static void message_debug(String format, Object... args) {
+		if (debug)
+			message(format, args);
 	}
 
 	public static void message_time(String format, Object... args) {

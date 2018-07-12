@@ -1,8 +1,7 @@
 package team.sumus.Number;
 
-import java.util.Arrays;
-
 public class LongInteger extends LongNatural {
+	// =========================================================================
 	boolean neg;
 
 	// =========================================================================
@@ -12,12 +11,19 @@ public class LongInteger extends LongNatural {
 
 	public LongInteger(int signum, byte[] num) {
 		super(num);
-		if(zero())
+		if (isZero())
 			return;
 		if (signum == 0)
-			set(0);
+			setZero();
 		else
 			neg = signum < 0;
+	}
+
+	@Override
+	public void set(long v) {
+		if (neg = v < 0)
+			v = -v;
+		super.set(v);
 	}
 
 	// =========================================================================
@@ -41,17 +47,10 @@ public class LongInteger extends LongNatural {
 	}
 
 	@Override
-	public void update() {
-		super.update();
-		if (zero())
+	void _update() {
+		super._update();
+		if (isZero())
 			neg = false;
-	}
-
-	@Override
-	public void set(long v) {
-		if (neg = v < 0)
-			v = -v;
-		super.set(v);
 	}
 
 	@Override
@@ -67,11 +66,11 @@ public class LongInteger extends LongNatural {
 	 *         положительное.
 	 */
 	public int signum() {
-		return zero() ? 0 : (neg ? -1 : 1);
+		return isZero() ? 0 : (neg ? -1 : 1);
 	}
 
 	public void negate() {
-		if (!zero())
+		if (!isZero())
 			neg = !neg;
 	}
 
@@ -80,7 +79,7 @@ public class LongInteger extends LongNatural {
 	 * 
 	 * @param b Второе слагаемое.
 	 */
-	public void add_integer(LongInteger b) {
+	public void addInteger(LongInteger b) {
 		int sigb = b.signum();
 		if (sigb == 0) { // второе слагаемое == 0
 			return;
@@ -91,20 +90,20 @@ public class LongInteger extends LongNatural {
 			return;
 		}
 		if (siga == sigb) { // знаки ненулевых слагаемых равны.
-			add_natural(b);
+			addNatural(b);
 		} else { // Знаки ненулевых слагаемых разные. Фактически это вычитание.
 			int lena = Math.max(num.length, b.num.length) + 1;
-			num = Arrays.copyOf(num, lena);
-			_complement(num);
-			_add(num, b.num);
+			_capacity(lena);
+			numComplement(num);
+			numAdd(num, b.num);
 			// проверим результат
-			if ((num[lena - 1] & 0x80) != 0) {
+			if ((num[0] & 0x80) != 0) {
 				// результат остался "отрицательным" - не было переполнения, знак сохраняется
-				_complement(num);
-				update();
+				numComplement(num);
+				_update();
 			} else {
 				// результат стал "положительным" - было переполнение, знак изменяется
-				update();
+				_update();
 				negate();
 			}
 		}
@@ -115,9 +114,9 @@ public class LongInteger extends LongNatural {
 	 * 
 	 * @param b Второе число.
 	 */
-	public void sub_integer(LongInteger b) {
+	public void subInteger(LongInteger b) {
 		negate();
-		add_integer(b);
+		addInteger(b);
 		negate();
 	}
 
