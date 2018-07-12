@@ -9,6 +9,11 @@ public class LongInteger extends LongNatural {
 		super();
 	}
 
+	public LongInteger(long v) {
+		super();
+		set(v);
+	}
+
 	public LongInteger(int signum, byte[] num) {
 		super(num);
 		if (isZero())

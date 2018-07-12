@@ -4,6 +4,7 @@ import java.io.PrintStream;
 import java.time.LocalTime;
 
 public abstract class Sys {
+	
 	static PrintStream xout;
 
 	public static void msg(String format, Object... args) {

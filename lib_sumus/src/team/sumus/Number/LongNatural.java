@@ -3,6 +3,8 @@ package team.sumus.Number;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 
+import team.sumus.Log;
+
 public class LongNatural {
 	// =========================================================================
 	// вспомогательные методы
@@ -138,25 +140,37 @@ public class LongNatural {
 	 * 
 	 * @param a первый множитель
 	 * @param b второй множитель
-	 * @param c результат
+	 * @return результат
 	 */
-	public static void numMul(byte[] a, byte[] b, byte[] c) {
-		Arrays.fill(c, (byte) 0);
+	public static byte[] numMul(byte[] a, byte[] b) {
+		byte[] c = new byte[a.length + b.length];
 		//
-		for (int i = a.length - 1; i >= 0; i--) {
-			int ma = a[i] & 0xFF;
-			int k = i;
-			int x = c[k] & 0xFF;
-			for (int j = b.length - 1; k >= 0; k--, j--) {
-				x += (c[k - 1] & 0xFF) << Byte.SIZE;
-				if (j >= 0) {
-					int mb = b[j] & 0xFF;
-					x += ma * mb;
-				}
-				c[k] = (byte) (x & 0xFF);
+		int l = c.length - 1;
+		for (int i = a.length - 1; i >= 0;) {
+			int k = l--;
+			int x = 0;
+			int ma = a[i--] & 0xFF;
+			for (int j = b.length - 1; j >= 0;) {
+				int mb = b[j--] & 0xFF;
+				int mc = ma * mb;
+				x += mc;
+				x += (byte) (c[k] & 0xFF);
+				c[k--] = (byte) (x & 0xFF);
+				x >>= Byte.SIZE;
+				Log.message_debug("  mc=%04x  x=%04x  c=%s\n",mc, x, (new LongNatural(c)).toString(16));
+			}
+			
+			while ((x != 0) && (k >= 0)) {
+				x += (byte) (c[k] & 0xFF);
+				c[k--] = (byte) (x & 0xFF);
 				x >>= Byte.SIZE;
 			}
+				Log.message_debug("..c=%s\n", (new LongNatural(c)).toString(16));
+			
+			if(x!=0) Log.message("error!\n");
+		//	Log.message_debug(" carry x=%x", x); Log.message_debug("  c=%s\n", (new LongNatural(c)).toString(16)); 
 		}
+		return c;
 	}
 
 	/**
@@ -252,6 +266,10 @@ public class LongNatural {
 	// =========================================================================
 	public LongNatural() {
 		setZero();
+	}
+
+	public LongNatural(long v) {
+		set(v);
 	}
 
 	public LongNatural(byte[] num) {
@@ -355,9 +373,7 @@ public class LongNatural {
 			setZero();
 			return;
 		}
-		byte[] c_num = new byte[num.length + b.num.length];
-		numMul(num, b.num, c_num);
-		num = c_num;
+		num = numMul(num, b.num);
 		_update();
 	}
 

@@ -62,7 +62,7 @@ public class A {
 			big.g = new LongInteger();
 			return;
 		}
-		int len = rnd.nextInt(maxNDigs) + 1;
+		int len = 2;//rnd.nextInt(maxNDigs) + 1;
 		byte[] num = new byte[len];
 		rnd.nextBytes(num);
 		if (num[0] == 0)
@@ -99,7 +99,7 @@ public class A {
 		//
 		if (ss[p + 2] == null)
 			return true;
-		Log.message("(%d) %s :\n  big[ %s ]\n  num[ %s ]\n", msgIdx, msg, ss[p], ss[p + 2]);
+		Log.message("(%d) %s :\n  big[ %s ]\n  num[ %s ]\n\n", msgIdx, msg, ss[p], ss[p + 2]);
 		return false;
 	}
 
@@ -110,6 +110,10 @@ public class A {
 		boolean ok = true;
 		//
 		for (int i = 0; ok && (i < numIter); i++) {
+			if (i == 2)
+				Log.debug(true);
+			else
+				Log.debug(false);
 			random(a);
 			random(b);
 			ok &= ne_print(a, p, i, pref + "create");
@@ -125,6 +129,14 @@ public class A {
 			c.bn = a.bn.shiftLeft(a.pow);
 			c.n.shift(a.pow);
 			ok &= ne_print(c, p, i, pref + "shift");
+			//
+			c.copy(a);
+			c.bn = a.bn.multiply(b.bn);
+			Log.message_debug("a= %s,  b= %s,  c= %s\n", a.bn.toString(16), b.bn.toString(16), c.bn.toString(16));
+			
+			c.n.mulNatural(b.n);
+			Log.message_debug("A= %s,  B= %s,  C= %s\n\n", a.n.toString(16), b.n.toString(16), c.n.toString(16));
+			ok &= ne_print(c, p, i, pref + "mult");
 		}
 	}
 
@@ -135,7 +147,7 @@ public class A {
 		boolean ok = true;
 		//
 		for (int i = 0; ok && (i < numIter); i++) {
-			if (i == 1)
+			if (i == 0)
 				Log.debug(true);
 			else
 				Log.debug(false);
@@ -149,6 +161,15 @@ public class A {
 			c.bg = a.bg.add(b.bg);
 			c.g.addInteger(b.g);
 			ok &= ne_print(c, p, i, pref + "add");
+			//
+			c.copy(a);
+			c.bg = a.bg.subtract(b.bg);
+			Log.message_debug("a= %s,  b= %s,  c= %s\n", a.bg.toString(16), b.bg.toString(16), c.bg.toString(16));
+
+			c.g.subInteger(b.g);
+			Log.message_debug("A= %s,  B= %s,  C= %s\n", a.g.toString(16), b.g.toString(16), c.g.toString(16));
+			
+			ok &= ne_print(c, p, i, pref + "sub");
 		}
 	}
 
