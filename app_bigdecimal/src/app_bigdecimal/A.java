@@ -23,31 +23,24 @@ public class A {
 
 	public static class Big {
 		int pow;
+		byte dvd;
+		BigInteger big = new BigInteger("0");
+		LongInteger lng = new LongInteger();
 
-		BigInteger bn;
-		BigInteger bg;
-		LongNatural n;
-		LongInteger g;
-
-		public void copy(Big big) {
-			pow = big.pow;
-
-			bn = big.bn;
-
-			bg = big.bg;
-
-			n = new LongNatural();
-			n.copy(big.n);
-
-			g = new LongInteger();
-			g.copy(big.g);
+		public void copy(Big b) {
+			pow = b.pow;
+			dvd = b.dvd;
+			big = b.big;
+			lng = new LongInteger();
+			lng.copy(b.lng);
 		}
 	}
 
-	static void random(Big big) {
+	static void random(Big big, boolean signed) {
 		final int nonzero = 100;
 
 		big.pow = rnd.nextInt(2 * nonzero + 1) - nonzero;
+		big.dvd = (byte) (rnd.nextInt(Byte.MAX_VALUE - 1) + 1);
 
 		int sign = rnd.nextInt(2 * nonzero + 1) - nonzero;
 		if (sign < 0)
@@ -56,120 +49,138 @@ public class A {
 			sign = 1;
 		//
 		if (sign == 0) {
-			big.bn = new BigInteger("0");
-			big.bg = new BigInteger("0");
-			big.n = new LongNatural();
-			big.g = new LongInteger();
+			big.big = new BigInteger("0");
+			big.lng = new LongInteger();
 			return;
 		}
-		int len = 2;//rnd.nextInt(maxNDigs) + 1;
+		int len = rnd.nextInt(maxNDigs) + 1;
 		byte[] num = new byte[len];
 		rnd.nextBytes(num);
 		if (num[0] == 0)
 			num[0]++;
 		//
-		big.bn = new BigInteger(1, num);
-		big.bg = new BigInteger(sign, num);
-		//
-		big.n = new LongNatural(num);
-		big.g = new LongInteger(sign, num);
+		if (!signed)
+			sign = 1;
+		big.big = new BigInteger(sign, num);
+		big.lng = new LongInteger(sign, num);
 	}
 
 	static Big a = new Big();
 	static Big b = new Big();
 	static Big c = new Big();
 	//
-	static String[] ss = new String[4]; // bn, bg, n, g
+	static String[] ss = new String[2]; // b, n
 
-	static void comp_s16(Big x) {
-		ss[0] = x.bn.toString(16);
-		ss[1] = x.bg.toString(16);
-		//
-		String text;
-		//
-		text = x.n.toString(16);
-		ss[2] = (text.equals(ss[0])) ? null : text;
-		//
-		text = x.g.toString(16);
-		ss[3] = (text.equals(ss[1])) ? null : text;
+	static void comp_s16(Big a) {
+		ss[0] = a.big.toString(16);
+		String text = a.lng.toString(16);
+		ss[1] = (text.equals(ss[0])) ? null : text;
 	}
 
-	static boolean ne_print(Big x, int p, int msgIdx, String msg) {
+	static boolean ne_print(Big x, int msgIdx, String msg) {
 		comp_s16(x);
 		//
-		if (ss[p + 2] == null)
+		if (ss[1] == null)
 			return true;
-		Log.message("(%d) %s :\n  big[ %s ]\n  num[ %s ]\n\n", msgIdx, msg, ss[p], ss[p + 2]);
+		Log.message("(%d) %s :\n  big[ %s ]\n  num[ %s ]\n\n", msgIdx, msg, ss[0], ss[1]);
 		return false;
 	}
 
 	static void test_natural() {
+		BigInteger[] cc;
+		LongNatural rem;
 		Log.message_time("== TEST NATURAL\n");
-		final int p = 0;
 		final String pref = "natural: ";
 		boolean ok = true;
 		//
 		for (int i = 0; ok && (i < numIter); i++) {
-			if (i == 2)
-				Log.debug(true);
-			else
-				Log.debug(false);
-			random(a);
-			random(b);
-			ok &= ne_print(a, p, i, pref + "create");
-			//
-			c.copy(a);
-			ok &= ne_print(c, p, i, pref + "copy");
-			//
-			c.bn = a.bn.add(b.bn);
-			c.n.addNatural(b.n);
-			ok &= ne_print(c, p, i, pref + "add");
-			//
-			c.copy(a);
-			c.bn = a.bn.shiftLeft(a.pow);
-			c.n.shift(a.pow);
-			ok &= ne_print(c, p, i, pref + "shift");
-			//
-			c.copy(a);
-			c.bn = a.bn.multiply(b.bn);
-			Log.message_debug("a= %s,  b= %s,  c= %s\n", a.bn.toString(16), b.bn.toString(16), c.bn.toString(16));
-			
-			c.n.mulNatural(b.n);
-			Log.message_debug("A= %s,  B= %s,  C= %s\n\n", a.n.toString(16), b.n.toString(16), c.n.toString(16));
-			ok &= ne_print(c, p, i, pref + "mult");
+			random(a, false);
+			random(b, false);
+			ok &= ne_print(a, i, pref + "create");
+
+			// shift
+			c.lng.copy(a.lng);
+			c.big = a.big.shiftLeft(a.pow);
+			c.lng.shiftNatural(a.pow);
+			ok &= ne_print(c, i, pref + "shift");
+
+			// add
+			c.lng.copy(a.lng);
+			c.big = a.big.add(b.big);
+			c.lng.addNatural(b.lng);
+			ok &= ne_print(c, i, pref + "add");
+
+			// subtract
+			c.lng.copy(a.lng);
+			c.big = a.big.subtract(b.big);
+			int sign = c.lng.subNatural(b.lng);
+			if (sign < 0)
+				c.lng.negate();
+			ok &= ne_print(c, i, pref + "sub");
+
+			// mult
+			c.lng.copy(a.lng);
+			c.big = a.big.multiply(b.big);
+			c.lng.mulNatural(b.lng);
+			ok &= ne_print(c, i, pref + "mult");
+
+			// divide (byte)
+			c.lng.copy(a.lng);
+			BigInteger dvd = new BigInteger(new byte[] { a.dvd });
+
+			cc = a.big.divideAndRemainder(dvd);
+			rem = c.lng.divNatural(a.dvd, false);
+
+			c.big = cc[0];
+			ok &= ne_print(c, i, pref + "divide.quotient");
+
+			c.big = cc[1];
+			c.lng.copy(rem);
+			ok &= ne_print(c, i, pref + "divide.remainder");
+
+			// divide
+			if (!b.lng.isZero()) {
+				c.lng.copy(a.lng);
+				cc = a.big.divideAndRemainder(b.big);
+				rem = c.lng.divNatural(b.lng, false);
+
+				c.big = cc[0];
+				ok &= ne_print(c, i, pref + "divide.quotient");
+
+				c.big = cc[1];
+				c.lng.copy(rem);
+				ok &= ne_print(c, i, pref + "divide.remainder");
+			}
 		}
 	}
+//			if (i < 1) Log.debug(true); else Log.debug(false);
+//			Log.message_debug("c= %s ( %s  |  %s )\n", c.big.toString(16), a.big.toString(16), b.big.toString(16));
+//			Log.message_debug("C= %s\n", c.lng.toString(16));
 
 	static void test_integer() {
 		Log.message_time("== TEST INTEGER\n");
-		final int p = 1;
 		final String pref = "integer: ";
 		boolean ok = true;
 		//
 		for (int i = 0; ok && (i < numIter); i++) {
-			if (i == 0)
-				Log.debug(true);
-			else
-				Log.debug(false);
-			random(a);
-			random(b);
-			ok &= ne_print(a, p, i, pref + "create");
+			random(a, true);
+			random(b, true);
+			ok &= ne_print(a, i, pref + "create");
 			//
-			c.copy(a);
-			ok &= ne_print(c, p, i, pref + "copy");
+			c.big = a.big.add(b.big);
+			c.lng.copy(a.lng);
+			c.lng.addInteger(b.lng);
+			ok &= ne_print(c, i, pref + "add");
 			//
-			c.bg = a.bg.add(b.bg);
-			c.g.addInteger(b.g);
-			ok &= ne_print(c, p, i, pref + "add");
+			c.big = a.big.subtract(b.big);
+			c.lng.copy(a.lng);
+			c.lng.subInteger(b.lng);
+			ok &= ne_print(c, i, pref + "sub");
 			//
-			c.copy(a);
-			c.bg = a.bg.subtract(b.bg);
-			Log.message_debug("a= %s,  b= %s,  c= %s\n", a.bg.toString(16), b.bg.toString(16), c.bg.toString(16));
-
-			c.g.subInteger(b.g);
-			Log.message_debug("A= %s,  B= %s,  C= %s\n", a.g.toString(16), b.g.toString(16), c.g.toString(16));
-			
-			ok &= ne_print(c, p, i, pref + "sub");
+			c.big = a.big.multiply(b.big);
+			c.lng.copy(a.lng);
+			c.lng.mulInteger(b.lng);
+			ok &= ne_print(c, i, pref + "mult");
 		}
 	}
 

@@ -2,7 +2,7 @@ package team.sumus.Number;
 
 public class LongInteger extends LongNatural {
 	// =========================================================================
-	boolean neg;
+	boolean neg = false;
 
 	// =========================================================================
 	public LongInteger() {
@@ -97,20 +97,9 @@ public class LongInteger extends LongNatural {
 		if (siga == sigb) { // знаки ненулевых слагаемых равны.
 			addNatural(b);
 		} else { // Знаки ненулевых слагаемых разные. Фактически это вычитание.
-			int lena = Math.max(num.length, b.num.length) + 1;
-			_capacity(lena);
-			numComplement(num);
-			numAdd(num, b.num);
-			// проверим результат
-			if ((num[0] & 0x80) != 0) {
-				// результат остался "отрицательным" - не было переполнения, знак сохраняется
-				numComplement(num);
-				_update();
-			} else {
-				// результат стал "положительным" - было переполнение, знак изменяется
-				_update();
+			int sign = subNatural(b);
+			if (sign < 0)
 				negate();
-			}
 		}
 	}
 
@@ -123,6 +112,40 @@ public class LongInteger extends LongNatural {
 		negate();
 		addInteger(b);
 		negate();
+	}
+
+	/**
+	 * Умножение.
+	 * 
+	 * @param b сомножитель.
+	 */
+	public void mulInteger(LongInteger b) {
+		mulNatural(b);
+		if (isZero())
+			neg = false;
+		else
+			neg = neg ^ b.neg;
+	}
+
+	/**
+	 * Деление на число с получением неполного частного и остатка.
+	 * 
+	 * <b>ВАЖНО!</b> В Java операция получения остатка деления чисел со знаком
+	 * отличается от математической. Знак остатка приравнивается к знаку делимого. В
+	 * математике остаток всегда неотрицательный. В этом методе остаток
+	 * неотрицательный.
+	 * 
+	 * @param b     Делитель.
+	 * @param round Признак необходимости округления. Остаток при этом не меняется.
+	 * @return Остаток деления.
+	 */
+	public LongNatural divInteger(LongInteger b, boolean round) {
+		LongNatural res = divNatural(b, round);
+		if (isZero())
+			neg = false;
+		else
+			neg = neg ^ b.neg;
+		return res;
 	}
 
 }

@@ -3,11 +3,19 @@ package team.sumus.Number;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 
-import team.sumus.Log;
-
 public class LongNatural {
 	// =========================================================================
 	// вспомогательные методы
+
+	/**
+	 * Преобразование размера в битах в достаточный размер в байтах.
+	 * 
+	 * @param bits размер в битах
+	 * @return размер в байтах.
+	 */
+	static int bits2bytes(int bits) {
+		return (bits + Byte.SIZE - 1) / Byte.SIZE;
+	}
 
 	/**
 	 * Получение количества значащих байтов числа.
@@ -20,6 +28,16 @@ public class LongNatural {
 			if (a[i] != 0)
 				return a.length - i;
 		return 0;
+	}
+
+	/**
+	 * Получение количества значащих битов числа.
+	 * 
+	 * @param a число
+	 * @return Количество значащих байтов числа.
+	 */
+	public static int numSizeBit(byte[] a) {
+		return numBitHighest(a) + 1;
 	}
 
 	/**
@@ -119,19 +137,53 @@ public class LongNatural {
 	}
 
 	/**
-	 * Сложение двух чисел.
+	 * Сравнение двух чисел.
+	 * 
+	 * @param a первое число
+	 * @param b второе число
+	 * @return -1, 0, 1 если первое число меньше, равно или больше.
+	 */
+	public static int numCompare(byte[] a, byte[] b) {
+		int d = numBitHighest(a) - numBitHighest(b);
+		if (d != 0)
+			return d > 0 ? 1 : -1;
+		for (int i = 0; i < a.length; i++) {
+			d = (a[i] & 0xFF) - (b[i] & 0xFF);
+			if (d != 0)
+				return d > 0 ? 1 : -1;
+		}
+		return 0;
+	}
+
+	/**
+	 * Сложение двух чисел. Если второе слагаемое больше по размеру, то его старшие
+	 * байты в сложении не участвуют. Перенос не вычисляется.
 	 * 
 	 * @param a первое слагаемое, результат
 	 * @param b второе слагаемое
 	 */
 	public static void numAdd(byte[] a, byte[] b) {
 		int z = 0;
-		for (int i = a.length - 1, j = b.length - 1; i >= 0; i--, j--) {
-			int x = a[i] & 0xFF;
-			int y = j < 0 ? 0 : b[j] & 0xFF;
-			z += x + y;
+		for (int i = a.length - 1, j = b.length - 1; i >= 0; i--) {
+			z += (a[i] & 0xFF) + (j < 0 ? 0 : b[j--] & 0xFF);
 			a[i] = (byte) (z & 0xFF);
-			z = (z >> Byte.SIZE) & 1;
+			z = z >> Byte.SIZE;
+		}
+	}
+
+	/**
+	 * Вычитание двух чисел. Если вычитаемо больше по размеру, то его старшие байты
+	 * в сложении не участвуют. Заём не вычисляется.
+	 * 
+	 * @param a уменьшаемое, результат
+	 * @param b вычитаемое
+	 */
+	public static void numSub(byte[] a, byte[] b) {
+		int z = 0;
+		for (int i = a.length - 1, j = b.length - 1; i >= 0; i--) {
+			z += (a[i] & 0xFF) - (j < 0 ? 0 : b[j--] & 0xFF);
+			a[i] = (byte) (z & 0xFF);
+			z = z >> Byte.SIZE;
 		}
 	}
 
@@ -146,29 +198,21 @@ public class LongNatural {
 		byte[] c = new byte[a.length + b.length];
 		//
 		int l = c.length - 1;
-		for (int i = a.length - 1; i >= 0;) {
+		for (int i = a.length - 1; i >= 0; i--) {
 			int k = l--;
+			byte ba = a[i];
 			int x = 0;
-			int ma = a[i--] & 0xFF;
-			for (int j = b.length - 1; j >= 0;) {
-				int mb = b[j--] & 0xFF;
-				int mc = ma * mb;
-				x += mc;
-				x += (byte) (c[k] & 0xFF);
+			for (int j = b.length - 1; j >= 0; j--) {
+				x += (ba & 0xFF) * (b[j] & 0xFF);
+				x += (c[k] & 0xFF);
 				c[k--] = (byte) (x & 0xFF);
 				x >>= Byte.SIZE;
-				Log.message_debug("  mc=%04x  x=%04x  c=%s\n",mc, x, (new LongNatural(c)).toString(16));
 			}
-			
-			while ((x != 0) && (k >= 0)) {
+			while (x != 0) {
 				x += (byte) (c[k] & 0xFF);
 				c[k--] = (byte) (x & 0xFF);
 				x >>= Byte.SIZE;
 			}
-				Log.message_debug("..c=%s\n", (new LongNatural(c)).toString(16));
-			
-			if(x!=0) Log.message("error!\n");
-		//	Log.message_debug(" carry x=%x", x); Log.message_debug("  c=%s\n", (new LongNatural(c)).toString(16)); 
 		}
 		return c;
 	}
@@ -236,6 +280,36 @@ public class LongNatural {
 				x <<= Byte.SIZE;
 			}
 		}
+	}
+
+	public static String toHexString(byte[] a, boolean removeLeadingZeroes) {
+		if (a.length == 0)
+			return "0";
+		//
+		StringBuilder sb = new StringBuilder(a.length * 2);
+		for (int i = 0; i < a.length; i++)
+			sb.append(String.format("%02x", a[i]));
+		//
+		if (!removeLeadingZeroes)
+			return sb.toString();
+		for (int p = 0; p < sb.length(); p++)
+			if (sb.charAt(p) != '0')
+				return sb.substring(p);
+		return "0";
+	}
+
+	public static String toDecimalString(byte[] a) {
+		LongNatural n = new LongNatural(a);
+		if (n.isZero())
+			return "0";
+		//
+		StringBuilder sb = new StringBuilder(a.length * 2);
+		while (!n.isZero()) {
+			LongNatural r = n.divNatural((byte) 0, false);
+			sb.insert(0, String.format("%d", r.num[0]));
+		}
+		//
+		return sb.toString();
 	}
 
 	// =========================================================================
@@ -323,7 +397,11 @@ public class LongNatural {
 	}
 
 	public int sizeBit() {
-		return numBitHighest(num);
+		return numSizeBit(num);
+	}
+
+	public int compareNatural(LongNatural b) {
+		return numCompare(num, b.num);
 	}
 
 	/**
@@ -332,9 +410,28 @@ public class LongNatural {
 	 * @param b Второе слагаемое.
 	 */
 	public void addNatural(LongNatural b) {
-		_capacity(Math.max(num.length, b.num.length) + 1);
+		_capacity(bits2bytes(Math.max(sizeBit(), b.sizeBit()) + 1));
 		numAdd(num, b.num);
 		_update();
+	}
+
+	/**
+	 * Вычитание. Результатом будет модуль разности.
+	 * 
+	 * @param b вычитаемое.
+	 * @return -1, 0, 1 знак разности
+	 */
+	public int subNatural(LongNatural b) {
+		int sign = numCompare(num, b.num);
+		if (sign >= 0) {
+			numSub(num, b.num);
+		} else {
+			byte[] b_num = Arrays.copyOf(b.num, b.num.length);
+			numSub(b_num, num);
+			num = b_num;
+		}
+		_update();
+		return sign;
 	}
 
 	/**
@@ -342,10 +439,10 @@ public class LongNatural {
 	 * 
 	 * @param p Степень 2.
 	 */
-	public void shift(int p) {
+	public void shiftNatural(int p) {
 		if (p == 0) // Сдвиг нулевой ?
 			return;
-		int numbits = numBitHighest(num) + 1; // количество значащих битов до операции
+		int numbits = sizeBit(); // количество значащих битов до операции
 		if (numbits == 0) // Число == "0" ?
 			return;
 		//
@@ -353,7 +450,7 @@ public class LongNatural {
 			p = -p;
 			numShr(num, p);
 		} else { // сдвиг влево
-			int len = (numbits + p + Byte.SIZE - 1) / Byte.SIZE;
+			int len = bits2bytes(numbits + p);
 			if (len != num.length)
 				_capacity(len);
 			numShl(num, p);
@@ -377,23 +474,93 @@ public class LongNatural {
 		_update();
 	}
 
-	public static String toHexString(byte[] a, boolean removeLeadingZeroes) {
-		if (a.length == 0)
-			return "0";
+	/**
+	 * Деление на число (беззнаковый байт) с получением неполного частного и
+	 * остатка.
+	 * 
+	 * @param b     Делитель.
+	 * @param round Признак необходимости округления. Остаток при этом не меняется.
+	 * @return Остаток деления.
+	 */
+	public LongNatural divNatural(byte v, boolean round) {
+		if (v == 0)
+			throw new Error(); // Деление на 0
 		//
-		StringBuilder sb = new StringBuilder(a.length * 2);
-		for (int i = 0; i < a.length; i++)
-			sb.append(String.format("%02x", a[i]));
+		if (isZero()) // 0 при делении даёт 0/0
+			return new LongNatural();
 		//
-		if (!removeLeadingZeroes)
-			return sb.toString();
-		for (int p = 0; p < sb.length(); p++)
-			if (sb.charAt(p) != '0')
-				return sb.substring(p);
-		return "0";
+		int x = 0;
+		int y = (v & 0xFF);
+		for (int i = 0; i < num.length; i++) {
+			x = (x << 8);
+			x = x | (num[i] & 0xFF);
+			num[i] = (byte) (x / y);
+			x = x % y;
+		}
+		if (round && (x >= (y / 2)))
+			numIncrement(num, 1);
+		_update();
+		//
+		LongNatural r = new LongNatural(); // остаток
+		r.set(x);
+		return r;
 	}
 
-	// =========================================================================
+	/**
+	 * Деление на число с получением неполного частного и остатка.
+	 * 
+	 * @param b     Делитель.
+	 * @param round Признак необходимости округления. Остаток при этом не меняется.
+	 * @return Остаток деления.
+	 */
+	public LongNatural divNatural(LongNatural b, boolean round) {
+		if (b.isZero())
+			throw new Error(); // Деление на 0
+		//
+		if (isZero()) // 0 при делении даёт 0/0
+			return new LongNatural();
+		//
+		int nbit = numBitHighest(num) - numBitHighest(b.num) + 1;
+		if (nbit <= 0) {
+			LongNatural res = new LongNatural();
+			res.copy(this);
+			setZero();
+			return res;
+		}
+
+		LongNatural res = new LongNatural();
+		res.copy(this);
+
+		LongNatural div = new LongNatural();
+		div.copy(b);
+		div.shiftNatural(nbit - 1);
+
+		num = new byte[bits2bytes(nbit)];
+		for (; nbit > 0; nbit--) {
+			numShl(num, 1);
+			int cmp = res.compareNatural(div);
+			if (cmp >= 0) {
+				res.subNatural(div);
+				numIncrement(num, 1);
+			}
+			if (nbit > 0)
+				div.shiftNatural(-1);
+		}
+
+		if (round) {
+			LongNatural res2 = new LongNatural();
+			res2.copy(res);
+			res2.shiftNatural(1);
+			int sign = res.compareNatural(div);
+			if (sign >= 0)
+				numIncrement(num, 1);
+		}
+
+		_update();
+
+		return res;
+	}
+
 	/**
 	 * Преобразование в строку.
 	 * 
@@ -402,6 +569,8 @@ public class LongNatural {
 	public String toString(int radix) {
 		if (radix == 16)
 			return toHexString(num, true);
+		if (radix == 10)
+			return toDecimalString(num);
 		//
 		throw new Error("Argument isn't allowed");
 	}
