@@ -339,10 +339,10 @@ public class LongNatural {
 
 	// =========================================================================
 	public LongNatural() {
-		setZero();
+		set(0);
 	}
 
-	public LongNatural(long v) {
+	public LongNatural(int v) {
 		set(v);
 	}
 
@@ -351,20 +351,17 @@ public class LongNatural {
 		_update();
 	}
 
-	/** Задать нулевое значение. */
-	public void setZero() {
-		num = new byte[0];
-	}
-
 	/**
 	 * Задать примитивное значение.
 	 * 
 	 * @param v
 	 */
-	public void set(long v) {
-		ByteBuffer b = ByteBuffer.allocate(Long.BYTES);
-		b.putLong(v);
-		num = b.array();
+	public void set(int v) {
+		if (v == 0) {
+			num = new byte[0];
+			return;
+		}
+		num = ByteBuffer.allocate(Integer.BYTES).putLong(v).array();
 		_update();
 	}
 
@@ -384,8 +381,9 @@ public class LongNatural {
 	}
 
 	// =========================================================================
-	public void copy(LongNatural b) {
+	public LongNatural copyNatural(LongNatural b) {
 		num = Arrays.copyOf(b.num, b.num.length);
+		return this;
 	}
 
 	public boolean isZero() {
@@ -409,10 +407,11 @@ public class LongNatural {
 	 * 
 	 * @param b Второе слагаемое.
 	 */
-	public void addNatural(LongNatural b) {
+	public LongNatural addNatural(LongNatural b) {
 		_capacity(bits2bytes(Math.max(sizeBit(), b.sizeBit()) + 1));
 		numAdd(num, b.num);
 		_update();
+		return this;
 	}
 
 	/**
@@ -439,12 +438,12 @@ public class LongNatural {
 	 * 
 	 * @param p Степень 2.
 	 */
-	public void shiftNatural(int p) {
+	public LongNatural shiftNatural(int p) {
 		if (p == 0) // Сдвиг нулевой ?
-			return;
+			return this;
 		int numbits = sizeBit(); // количество значащих битов до операции
 		if (numbits == 0) // Число == "0" ?
-			return;
+			return this;
 		//
 		if (p < 0) { // сдвиг вправо
 			p = -p;
@@ -456,6 +455,27 @@ public class LongNatural {
 			numShl(num, p);
 		}
 		_update();
+		return this;
+	}
+
+	/**
+	 * Возведение в неотрицательную степень.
+	 * 
+	 * @param p Степень.
+	 */
+	public LongNatural powNatural(int p) {
+		if (p < 0)
+			throw new Error();
+		if (p <= 1) {
+			if (p == 0)
+				set(1);
+		} else {
+			LongNatural b = new LongNatural();
+			b.copyNatural(this);
+			for (int i = 1; i < p; i++)
+				mulNatural(b);
+		}
+		return this;
 	}
 
 	/**
@@ -463,15 +483,16 @@ public class LongNatural {
 	 * 
 	 * @param b сомножитель.
 	 */
-	public void mulNatural(LongNatural b) {
+	public LongNatural mulNatural(LongNatural b) {
 		if (isZero())
-			return;
-		if (b.isZero()) {
-			setZero();
-			return;
+			return this;
+		if (b.isZero())
+			set(0);
+		else {
+			num = numMul(num, b.num);
+			_update();
 		}
-		num = numMul(num, b.num);
-		_update();
+		return this;
 	}
 
 	/**
@@ -523,16 +544,16 @@ public class LongNatural {
 		int nbit = numBitHighest(num) - numBitHighest(b.num) + 1;
 		if (nbit <= 0) {
 			LongNatural res = new LongNatural();
-			res.copy(this);
-			setZero();
+			res.copyNatural(this);
+			set(0);
 			return res;
 		}
 
 		LongNatural res = new LongNatural();
-		res.copy(this);
+		res.copyNatural(this);
 
 		LongNatural div = new LongNatural();
-		div.copy(b);
+		div.copyNatural(b);
 		div.shiftNatural(nbit - 1);
 
 		num = new byte[bits2bytes(nbit)];
@@ -549,7 +570,7 @@ public class LongNatural {
 
 		if (round) {
 			LongNatural res2 = new LongNatural();
-			res2.copy(res);
+			res2.copyNatural(res);
 			res2.shiftNatural(1);
 			int sign = res.compareNatural(div);
 			if (sign >= 0)

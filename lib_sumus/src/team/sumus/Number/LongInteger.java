@@ -9,7 +9,7 @@ public class LongInteger extends LongNatural {
 		super();
 	}
 
-	public LongInteger(long v) {
+	public LongInteger(int v) {
 		super();
 		set(v);
 	}
@@ -19,13 +19,13 @@ public class LongInteger extends LongNatural {
 		if (isZero())
 			return;
 		if (signum == 0)
-			setZero();
+			set(0);
 		else
 			neg = signum < 0;
 	}
 
 	@Override
-	public void set(long v) {
+	public void set(int v) {
 		if (neg = v < 0)
 			v = -v;
 		super.set(v);
@@ -43,12 +43,16 @@ public class LongInteger extends LongNatural {
 	}
 
 	@Override
-	public void copy(LongNatural b) {
-		super.copy(b);
-		if (!(b instanceof LongInteger))
-			return;
-		//
+	public LongNatural copyNatural(LongNatural b) {
+		super.copyNatural(b);
+		neg = false;
+		return this;
+	}
+
+	public LongInteger copyInteger(LongInteger b) {
+		copyNatural(b);
 		neg = ((LongInteger) b).neg;
+		return this;
 	}
 
 	@Override
@@ -91,7 +95,7 @@ public class LongInteger extends LongNatural {
 		}
 		int siga = signum();
 		if (siga == 0) { // первое слагаемое == 0
-			copy(b);
+			copyInteger(b);
 			return;
 		}
 		if (siga == sigb) { // знаки ненулевых слагаемых равны.

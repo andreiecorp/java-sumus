@@ -32,7 +32,7 @@ public class A {
 			dvd = b.dvd;
 			big = b.big;
 			lng = new LongInteger();
-			lng.copy(b.lng);
+			lng.copyInteger(b.lng);
 		}
 	}
 
@@ -99,19 +99,19 @@ public class A {
 			ok &= ne_print(a, i, pref + "create");
 
 			// shift
-			c.lng.copy(a.lng);
+			c.lng.copyInteger(a.lng);
 			c.big = a.big.shiftLeft(a.pow);
 			c.lng.shiftNatural(a.pow);
 			ok &= ne_print(c, i, pref + "shift");
 
 			// add
-			c.lng.copy(a.lng);
+			c.lng.copyInteger(a.lng);
 			c.big = a.big.add(b.big);
 			c.lng.addNatural(b.lng);
 			ok &= ne_print(c, i, pref + "add");
 
 			// subtract
-			c.lng.copy(a.lng);
+			c.lng.copyInteger(a.lng);
 			c.big = a.big.subtract(b.big);
 			int sign = c.lng.subNatural(b.lng);
 			if (sign < 0)
@@ -119,13 +119,13 @@ public class A {
 			ok &= ne_print(c, i, pref + "sub");
 
 			// mult
-			c.lng.copy(a.lng);
+			c.lng.copyInteger(a.lng);
 			c.big = a.big.multiply(b.big);
 			c.lng.mulNatural(b.lng);
 			ok &= ne_print(c, i, pref + "mult");
 
 			// divide (byte)
-			c.lng.copy(a.lng);
+			c.lng.copyInteger(a.lng);
 			BigInteger dvd = new BigInteger(new byte[] { a.dvd });
 
 			cc = a.big.divideAndRemainder(dvd);
@@ -135,12 +135,12 @@ public class A {
 			ok &= ne_print(c, i, pref + "divide.quotient");
 
 			c.big = cc[1];
-			c.lng.copy(rem);
+			c.lng.copyNatural(rem);
 			ok &= ne_print(c, i, pref + "divide.remainder");
 
 			// divide
 			if (!b.lng.isZero()) {
-				c.lng.copy(a.lng);
+				c.lng.copyInteger(a.lng);
 				cc = a.big.divideAndRemainder(b.big);
 				rem = c.lng.divNatural(b.lng, false);
 
@@ -148,7 +148,7 @@ public class A {
 				ok &= ne_print(c, i, pref + "divide.quotient");
 
 				c.big = cc[1];
-				c.lng.copy(rem);
+				c.lng.copyNatural(rem);
 				ok &= ne_print(c, i, pref + "divide.remainder");
 			}
 		}
@@ -168,17 +168,17 @@ public class A {
 			ok &= ne_print(a, i, pref + "create");
 			//
 			c.big = a.big.add(b.big);
-			c.lng.copy(a.lng);
+			c.lng.copyInteger(a.lng);
 			c.lng.addInteger(b.lng);
 			ok &= ne_print(c, i, pref + "add");
 			//
 			c.big = a.big.subtract(b.big);
-			c.lng.copy(a.lng);
+			c.lng.copyInteger(a.lng);
 			c.lng.subInteger(b.lng);
 			ok &= ne_print(c, i, pref + "sub");
 			//
 			c.big = a.big.multiply(b.big);
-			c.lng.copy(a.lng);
+			c.lng.copyInteger(a.lng);
 			c.lng.mulInteger(b.lng);
 			ok &= ne_print(c, i, pref + "mult");
 		}
