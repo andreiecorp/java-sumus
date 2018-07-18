@@ -9,21 +9,6 @@ public class LongInteger extends LongNatural {
 		super();
 	}
 
-	public LongInteger(int v) {
-		super();
-		set(v);
-	}
-
-	public LongInteger(int signum, byte[] num) {
-		super(num);
-		if (isZero())
-			return;
-		if (signum == 0)
-			set(0);
-		else
-			neg = signum < 0;
-	}
-
 	@Override
 	public void set(int v) {
 		if (neg = v < 0)
@@ -43,92 +28,58 @@ public class LongInteger extends LongNatural {
 	}
 
 	@Override
-	public LongNatural copyNatural(LongNatural b) {
-		super.copyNatural(b);
-		neg = false;
-		return this;
-	}
-
-	public LongInteger copyInteger(LongInteger b) {
-		copyNatural(b);
-		neg = ((LongInteger) b).neg;
-		return this;
+	public void copy(Object o) {
+		super.copy(o);
+		if (o instanceof LongInteger) {
+			LongInteger b = (LongInteger) o;
+			neg = b.neg;
+		}
 	}
 
 	@Override
 	void _update() {
 		super._update();
-		if (isZero())
+		if (signum() != 0)
 			neg = false;
 	}
 
 	@Override
-	public String toString(int radix) {
-		return (neg ? "-" : "") + super.toString(radix);
-	}
-
-	// =========================================================================
-	/**
-	 * Получение знака числа.
-	 * 
-	 * @return -1, 0, 1 если значение этого числа отрицательное, ноль или
-	 *         положительное.
-	 */
-	public int signum() {
-		return isZero() ? 0 : (neg ? -1 : 1);
-	}
-
-	public void negate() {
-		if (!isZero())
-			neg = !neg;
-	}
-
-	/**
-	 * Сложение.
-	 * 
-	 * @param b Второе слагаемое.
-	 */
-	public void addInteger(LongInteger b) {
-		int sigb = b.signum();
-		if (sigb == 0) { // второе слагаемое == 0
+	public void add(LongNatural b) {
+		int sgb = b.signum();
+		if (sgb == 0) // второе слагаемое == 0
+			return;
+		int sga = signum();
+		if (sga == 0) { // первое слагаемое == 0
+			copy(b);
 			return;
 		}
-		int siga = signum();
-		if (siga == 0) { // первое слагаемое == 0
-			copyInteger(b);
-			return;
-		}
-		if (siga == sigb) { // знаки ненулевых слагаемых равны.
-			addNatural(b);
+		if (sga == sgb) { // знаки ненулевых слагаемых равны.
+			super.add(b);
 		} else { // Знаки ненулевых слагаемых разные. Фактически это вычитание.
 			int sign = subNatural(b);
 			if (sign < 0)
-				negate();
+				sga = -sga;
 		}
+		signum(sga);
 	}
 
-	/**
-	 * Вычитание.
-	 * 
-	 * @param b Второе число.
-	 */
-	public void subInteger(LongInteger b) {
+	public void sub(LongNatural b) {
 		negate();
-		addInteger(b);
+		add(b);
 		negate();
 	}
 
-	/**
-	 * Умножение.
-	 * 
-	 * @param b сомножитель.
-	 */
-	public void mulInteger(LongInteger b) {
-		mulNatural(b);
-		if (isZero())
-			neg = false;
-		else
-			neg = neg ^ b.neg;
+	@Override
+	public void mul(LongNatural b) {
+		int sga = signum();
+		int sgb = b.signum();
+		super.mul(b);
+		signum(sga * sgb);
+	}
+
+	@Override
+	public String getString(int radix) {
+		return (neg ? "-" : "") + super.getString(radix);
 	}
 
 	/**
@@ -143,13 +94,44 @@ public class LongInteger extends LongNatural {
 	 * @param round Признак необходимости округления. Остаток при этом не меняется.
 	 * @return Остаток деления.
 	 */
-	public LongNatural divInteger(LongInteger b, boolean round) {
-		LongNatural res = divNatural(b, round);
-		if (isZero())
-			neg = false;
-		else
-			neg = neg ^ b.neg;
+	@Override
+	public LongNatural div(LongNatural b, boolean round) {
+		int sga = signum();
+		int sgb = b.signum();
+		LongNatural res = super.div(b, round);
+		signum(sga * sgb);
 		return res;
+	}
+
+	// =========================================================================
+	/**
+	 * Получение знака числа.
+	 * 
+	 * @return -1, 0, 1 если значение этого числа отрицательное, ноль или
+	 *         положительное.
+	 */
+	@Override
+	public int signum() {
+		return (super.signum() == 0) ? 0 : (neg ? -1 : 1);
+	}
+
+	@Override
+	public void signum(int sign) {
+		if (super.signum() == 0) {
+			neg = false;
+			return;
+		}
+		if (sign == 0) {
+			super.signum(0);
+			neg = false;
+			return;
+		}
+		neg = sign < 0;
+	}
+
+	public void negate() {
+		if (signum() != 0)
+			neg = !neg;
 	}
 
 }

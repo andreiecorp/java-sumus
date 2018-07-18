@@ -24,15 +24,20 @@ public class A {
 	public static class Big {
 		int pow;
 		byte dvd;
-		BigInteger big = new BigInteger("0");
-		LongInteger lng = new LongInteger();
+		BigInteger big;
+		LongInteger lng;
+
+		public Big() {
+			big = new BigInteger("0");
+			lng = new LongInteger();
+		}
 
 		public void copy(Big b) {
 			pow = b.pow;
 			dvd = b.dvd;
 			big = b.big;
 			lng = new LongInteger();
-			lng.copyInteger(b.lng);
+			lng.copy(b.lng);
 		}
 	}
 
@@ -62,7 +67,9 @@ public class A {
 		if (!signed)
 			sign = 1;
 		big.big = new BigInteger(sign, num);
-		big.lng = new LongInteger(sign, num);
+		big.lng = new LongInteger();
+		big.lng.set(num);
+		big.lng.signum(sign);
 	}
 
 	static Big a = new Big();
@@ -73,7 +80,7 @@ public class A {
 
 	static void comp_s16(Big a) {
 		ss[0] = a.big.toString(16);
-		String text = a.lng.toString(16);
+		String text = a.lng.getString(16);
 		ss[1] = (text.equals(ss[0])) ? null : text;
 	}
 
@@ -99,19 +106,19 @@ public class A {
 			ok &= ne_print(a, i, pref + "create");
 
 			// shift
-			c.lng.copyInteger(a.lng);
+			c.lng.copy(a.lng);
 			c.big = a.big.shiftLeft(a.pow);
-			c.lng.shiftNatural(a.pow);
+			c.lng.shift(a.pow);
 			ok &= ne_print(c, i, pref + "shift");
 
 			// add
-			c.lng.copyInteger(a.lng);
+			c.lng.copy(a.lng);
 			c.big = a.big.add(b.big);
-			c.lng.addNatural(b.lng);
+			c.lng.add(b.lng);
 			ok &= ne_print(c, i, pref + "add");
 
 			// subtract
-			c.lng.copyInteger(a.lng);
+			c.lng.copy(a.lng);
 			c.big = a.big.subtract(b.big);
 			int sign = c.lng.subNatural(b.lng);
 			if (sign < 0)
@@ -119,36 +126,36 @@ public class A {
 			ok &= ne_print(c, i, pref + "sub");
 
 			// mult
-			c.lng.copyInteger(a.lng);
+			c.lng.copy(a.lng);
 			c.big = a.big.multiply(b.big);
-			c.lng.mulNatural(b.lng);
+			c.lng.mul(b.lng);
 			ok &= ne_print(c, i, pref + "mult");
 
 			// divide (byte)
-			c.lng.copyInteger(a.lng);
+			c.lng.copy(a.lng);
 			BigInteger dvd = new BigInteger(new byte[] { a.dvd });
 
 			cc = a.big.divideAndRemainder(dvd);
-			rem = c.lng.divNatural(a.dvd, false);
+			rem = c.lng.div(a.dvd, false);
 
 			c.big = cc[0];
 			ok &= ne_print(c, i, pref + "divide.quotient");
 
 			c.big = cc[1];
-			c.lng.copyNatural(rem);
+			c.lng.copy(rem);
 			ok &= ne_print(c, i, pref + "divide.remainder");
 
 			// divide
-			if (!b.lng.isZero()) {
-				c.lng.copyInteger(a.lng);
+			if (b.lng.signum() != 0) {
+				c.lng.copy(a.lng);
 				cc = a.big.divideAndRemainder(b.big);
-				rem = c.lng.divNatural(b.lng, false);
+				rem = c.lng.div(b.lng, false);
 
 				c.big = cc[0];
 				ok &= ne_print(c, i, pref + "divide.quotient");
 
 				c.big = cc[1];
-				c.lng.copyNatural(rem);
+				c.lng.copy(rem);
 				ok &= ne_print(c, i, pref + "divide.remainder");
 			}
 		}
@@ -168,18 +175,21 @@ public class A {
 			ok &= ne_print(a, i, pref + "create");
 			//
 			c.big = a.big.add(b.big);
-			c.lng.copyInteger(a.lng);
-			c.lng.addInteger(b.lng);
+			c.lng.copy(a.lng);
+			c.lng.add(b.lng);
 			ok &= ne_print(c, i, pref + "add");
 			//
 			c.big = a.big.subtract(b.big);
-			c.lng.copyInteger(a.lng);
-			c.lng.subInteger(b.lng);
+			c.lng.copy(a.lng);
+			c.lng.sub(b.lng);
 			ok &= ne_print(c, i, pref + "sub");
 			//
+			if (i == 85) 
+				Log.debug(true); 
+			else Log.debug(false);
 			c.big = a.big.multiply(b.big);
-			c.lng.copyInteger(a.lng);
-			c.lng.mulInteger(b.lng);
+			c.lng.copy(a.lng);
+			c.lng.mul(b.lng);
 			ok &= ne_print(c, i, pref + "mult");
 		}
 	}

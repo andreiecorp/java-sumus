@@ -12,17 +12,26 @@ public class LongDecimal extends LongInteger {
 			throw new Error();
 		this.fraction = fraction;
 		if (fraction == 0) {
-			scale = new LongNatural(1);
+			scale = new LongNatural();
+			scale.set(1);
 			return;
 		}
-		scale = new LongNatural(10);
-		scale.powNatural(fraction);
+		scale = new LongNatural();
+		scale.set(10);
+		scale.power(fraction);
 	}
 
-	LongDecimal _sameScale(LongDecimal b) {
-		if (fraction != b.fraction)
-			b = (new LongDecimal()).copyDecimal(b).setFraction(fraction);
-		return b;
+	LongDecimal _sameScale(LongNatural b) {
+		LongDecimal c;
+		if (b instanceof LongDecimal) {
+			c = (LongDecimal) b;
+			if (fraction == c.fraction)
+				return c;
+		}
+		c = new LongDecimal();
+		c.copy(b);
+		c.setFraction(fraction);
+		return c;
 	}
 
 	// =========================================================================
@@ -36,51 +45,6 @@ public class LongDecimal extends LongInteger {
 		_fraction(fraction);
 	}
 
-	public LongDecimal setFraction(int fraction) {
-		int difFraction = fraction - this.fraction;
-		if (difFraction == 0)
-			return this;
-		//
-		_fraction(fraction);
-		LongNatural mult = new LongNatural(10);
-		if (difFraction > 0) { // увеличить точность
-			mult.powNatural(difFraction);
-			mulNatural(mult);
-		} else { // уменьшить точность с округлением
-			mult.powNatural(-difFraction);
-			divNatural(mult, true);
-		}
-		return this;
-	}
-
-	public LongDecimal addDecimal(LongDecimal b) {
-		addInteger(_sameScale(b));
-		return this;
-	}
-
-	public LongDecimal subDecimal(LongDecimal b) {
-		subInteger(_sameScale(b));
-		return this;
-	}
-
-	/**
-	 * Умножение. Сначала производится умножение, затем округление до точности
-	 * первого числа.
-	 * 
-	 * @param b сомножитель.
-	 */
-	public LongDecimal mulDecimal(LongDecimal b) {
-		mulInteger(b);
-		if (!isZero() && b.fraction > 0)
-			divNatural(b.scale, true);
-		return this;
-	}
-
-	public LongDecimal divDecimal(LongDecimal b) {
-		// TODO
-		return null;
-	}
-
 	@Override
 	public boolean equals(Object obj) {
 		if (!super.equals(obj))
@@ -92,24 +56,53 @@ public class LongDecimal extends LongInteger {
 	}
 
 	@Override
-	public LongNatural copyNatural(LongNatural b) {
-		super.copyNatural(b);
-		_fraction(0);
-		return this;
+	public void copy(Object o) {
+		super.copy(o);
+		if (o instanceof LongDecimal) {
+			LongDecimal b = (LongDecimal) o;
+			_fraction(b.fraction);
+		}
+	}
+
+	public void setFraction(int fraction) {
+		int difFraction = fraction - this.fraction;
+		if (difFraction == 0)
+			return;
+		//
+		_fraction(fraction);
+		LongNatural mult = new LongNatural();
+		mult.set(10);
+		if (difFraction > 0) { // увеличить точность
+			mult.power(difFraction);
+			mul(mult);
+		} else { // уменьшить точность с округлением
+			mult.power(-difFraction);
+			div(mult, true);
+		}
 	}
 
 	@Override
-	public LongInteger copyInteger(LongInteger b) {
-		super.copyInteger(b);
-		_fraction(0);
-		return this;
-
+	public void add(LongNatural b) {
+		super.add(_sameScale(b));
 	}
 
-	public LongDecimal copyDecimal(LongDecimal b) {
-		super.copyInteger(b);
-		_fraction(b.fraction);
-		return this;
+	@Override
+	public void sub(LongNatural b) {
+		super.sub(_sameScale(b));
+	}
+
+	@Override
+	public void mul(LongNatural b) {
+		super.mul(b);
+		if (b instanceof LongDecimal)
+			super.div(((LongDecimal) b).scale, true);
+	}
+
+	@Override
+	public LongNatural div(LongNatural b, boolean round) {
+		if (b instanceof LongDecimal)
+			super.mul(((LongDecimal) b).scale);
+		return super.div(b, round);
 	}
 
 }
