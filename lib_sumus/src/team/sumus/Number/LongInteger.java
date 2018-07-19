@@ -18,7 +18,7 @@ public class LongInteger {
 	boolean neg;
 
 	// =========================================================================
-	// вспомогательные методы
+	// вспомогательные величины и методы
 
 	/**
 	 * Преобразование размера в битах в достаточный размер в байтах.
@@ -222,7 +222,8 @@ public class LongInteger {
 
 	/**
 	 * Сложение двух чисел. Если второе слагаемое больше по размеру, то его старшие
-	 * байты в сложении не участвуют. Перенос не вычисляется.
+	 * байты в сложении не участвуют. Перенос не вычисляется. Если второе слагаемое
+	 * нулевое, то фактически нет сложения независимо от переноса.
 	 * 
 	 * @param b второе слагаемое
 	 * @param z входящий перенос
@@ -317,9 +318,8 @@ public class LongInteger {
 	}
 
 	public void copy(Object obj) {
-		if (getClass() != obj.getClass())
+		if (!(obj instanceof LongInteger))
 			return;
-		//
 		LongInteger b = (LongInteger) obj;
 		num = Arrays.copyOf(b.num, b.num.length);
 		neg = b.neg;
@@ -401,17 +401,16 @@ public class LongInteger {
 		if (neg)
 			txt = txt.substring(1);
 		//
-		LongInteger rad = new LongInteger();
 		LongInteger dig = new LongInteger();
+		LongInteger rad = new LongInteger();
 		rad.set(radix);
 		for (int j = 0; j < txt.length(); j++) {
 			if (j > 0)
-				mul(rad);
+				mulInteger(rad);
 			dig.set(Character.digit(txt.charAt(j), 16));
-			add(dig);
+			addInteger(dig);
 		}
 		//
-		_update();
 		signum(neg ? -1 : 1);
 	}
 
@@ -490,12 +489,7 @@ public class LongInteger {
 		_update();
 	}
 
-	/**
-	 * Сложение.
-	 * 
-	 * @param b Второе слагаемое.
-	 */
-	public void add(LongInteger b) {
+	public final void addInteger(LongInteger b) {
 		int sgb = b.signum();
 		if (sgb == 0) // второе слагаемое == 0
 			return;
@@ -520,18 +514,22 @@ public class LongInteger {
 		_update();
 	}
 
+	/**
+	 * Сложение.
+	 * 
+	 * @param b Второе слагаемое.
+	 */
+	public void add(LongInteger b) {
+		addInteger(b);
+	}
+
 	public void sub(LongInteger b) {
 		negate();
 		add(b);
 		negate();
 	}
 
-	/**
-	 * Умножение.
-	 * 
-	 * @param b сомножитель.
-	 */
-	public void mul(LongInteger b) {
+	public final void mulInteger(LongInteger b) {
 		int sga = signum();
 		if (sga == 0)
 			return;
@@ -543,6 +541,15 @@ public class LongInteger {
 			_update();
 			signum(sga * sgb);
 		}
+	}
+
+	/**
+	 * Умножение.
+	 * 
+	 * @param b сомножитель.
+	 */
+	public void mul(LongInteger b) {
+		mulInteger(b);
 	}
 
 	/**

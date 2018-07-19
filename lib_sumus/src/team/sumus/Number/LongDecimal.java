@@ -1,8 +1,5 @@
 package team.sumus.Number;
 
-import java.nio.ByteBuffer;
-import java.util.Arrays;
-
 public class LongDecimal extends LongInteger {
 	// =========================================================================
 	/** Количество десятичных цифр в дробной части. */
@@ -10,6 +7,11 @@ public class LongDecimal extends LongInteger {
 	/** Вспомогательная величина, скрытый делитель */
 	LongInteger scale;
 
+	/**
+	 * Задание дробной части. Не является преобразованием формата.
+	 * 
+	 * @param fraction неотрицательное количество дробных символов.
+	 */
 	void _fraction(int fraction) {
 		if (fraction < 0)
 			throw new Error();
@@ -20,18 +22,12 @@ public class LongDecimal extends LongInteger {
 			return;
 		}
 		scale = new LongInteger();
-		scale.set(10);
+		scale.set(radix);
 		scale.power(fraction);
 	}
 
 	LongDecimal _sameScale(LongInteger b) {
-		LongDecimal c;
-		if (b instanceof LongDecimal) {
-			c = (LongDecimal) b;
-			if (fraction == c.fraction)
-				return c;
-		}
-		c = new LongDecimal();
+		LongDecimal c = new LongDecimal();
 		c.copy(b);
 		c.fraction(fraction);
 		return c;
@@ -55,12 +51,12 @@ public class LongDecimal extends LongInteger {
 	}
 
 	@Override
-	public void copy(Object o) {
-		super.copy(o);
-		if (o instanceof LongDecimal) {
-			LongDecimal b = (LongDecimal) o;
-			_fraction(b.fraction);
-		}
+	public void copy(Object obj) {
+		super.copy(obj);
+		if (!(obj instanceof LongDecimal))
+			return;
+		LongDecimal b = (LongDecimal) obj;
+		_fraction(b.fraction);
 	}
 
 	/**
@@ -100,81 +96,47 @@ public class LongDecimal extends LongInteger {
 
 	@Override
 	public void set(int v) {
-		// TODO
-		throw new Error("nodefined yet");
+		super.set(v);
+		_fraction(0);
 	}
 
-	/**
-	 * Задать значение из строки.
-	 * 
-	 * @param txt Текстовое представление числа.
-	 */
+	@Override
+	public void set(byte[] num) {
+		super.set(num);
+		_fraction(0);
+	}
+
+	@Override
 	public void set(String txt) {
-		// TODO
-		if (!txt.equals(":)"))
-			throw new Error("nodefined yet");
-
+		_fraction(0);
 		int pdot = txt.indexOf('.');
-		int fra = 0;
+		int frac;
 		if (pdot >= 0) {
-			fra = txt.length() - pdot;
+			frac = txt.length() - (pdot + 1);
 			txt = txt.substring(0, pdot) + txt.substring(pdot + 1, txt.length());
-		}
-		//
-		LongInteger m = new LongInteger();
-		LongInteger b = new LongInteger();
-		m.set(radix);
-		for (int j = 0; j < txt.length(); j++) {
-			if (j > 0)
-				((LongInteger) this).mul(m);
-			b.set(Character.digit(txt.charAt(j), 16));
-			((LongInteger) this).add(b);
-		}
-		// signum(psig == 0 ? -1 : 1);
-		fraction(fra);
-		//
-		_update();
+		} else
+			frac = 0;
+		super.set(txt);
+		_fraction(frac);
 	}
 
-	/**
-	 * Добавляет текстовое представление числа.
-	 * 
-	 * @param sb Получатель представления числа
-	 * @return sb упрощение цепочечных вызовов
-	 */
+	@Override
 	public StringBuilder toText(StringBuilder sb) {
-		// TODO
-		if (!sb.equals(":)"))
-			throw new Error("nodefined yet");
-
-		int sign = signum();
-		if (sign == 0) {
-			sb.append('0');
-			return sb;
-		}
-		//
-		LongInteger n = new LongInteger();
-		n.set(num);
-		//
 		int sbs = sb.length();
-		while (n.signum() != 0) {
-			LongInteger r = n.div((byte) 10, false);
-			int d = r.num[0] & 0xFF;
-			sb.insert(sbs, Integer.toHexString(d));
-		}
-		// Вставка символа дроби
-		int fra = fraction();
-		if (fra > 0) {
-			int dotpos = sb.length() - fra;
-			while (dotpos < 1) { // По необходимости, дополнить нулями слева
+		super.toText(sb);
+		int sig = signum();
+		if (sig == 0)
+			return sb;
+		if (sig < 0)
+			sbs++;
+		int frac = fraction();
+		if (frac > 0) {
+			int ndig = sb.length() - sbs;
+			for (int i = ndig; i <= frac; i++) // По необходимости, дополнить нулями слева
 				sb.insert(sbs, '0');
-				dotpos++;
-			}
-			sb.insert(dotpos, '.');
+			// Вставка символа дроби
+			sb.insert(sb.length() - frac, '.');
 		}
-		// Вставка знака
-		if (sign < 0)
-			sb.insert(sbs, '-');
 		return sb;
 	}
 

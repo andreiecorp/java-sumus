@@ -135,8 +135,37 @@ public class A {
 		txtb = bigb.toString();
 		// set
 		a.set(txta);
-		b.set(txtb);
 		if (!comp_text(txta, a.toString(), msg, "set", "", ""))
+			return false;
+		b.set(txtb);
+		if (!comp_text(txtb, b.toString(), msg, "set", "", ""))
+			return false;
+		//
+
+		if (a.fraction() < b.fraction())
+			a.fraction(b.fraction());
+
+		// copy
+		c.copy(a);
+		if (!comp_text(a.toString(), c.toString(), msg, "copy", "", ""))
+			return false;
+		// add
+		bigc = biga.add(bigb);
+		c.copy(a);
+		c.add(b);
+		if (!comp_text(bigc.toString(), c.toString(), msg, "add", txta, txtb))
+			return false;
+		// sub
+		bigc = biga.subtract(bigb);
+		c.copy(a);
+		c.sub(b);
+		if (!comp_text(bigc.toString(), c.toString(), msg, "sub", txta, txtb))
+			return false;
+		// mul
+		bigc = biga.multiply(bigb);
+		c.copy(a);
+		c.mul(b);
+		if (!comp_text(bigc.toString(), c.toString(), msg, "mul", txta, txtb))
 			return false;
 
 		return true;
