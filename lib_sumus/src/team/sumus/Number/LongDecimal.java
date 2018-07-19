@@ -1,27 +1,30 @@
 package team.sumus.Number;
 
+import java.nio.ByteBuffer;
+import java.util.Arrays;
+
 public class LongDecimal extends LongInteger {
 	// =========================================================================
 	/** Количество десятичных цифр в дробной части. */
 	int fraction;
 	/** Вспомогательная величина, скрытый делитель */
-	LongNatural scale;
+	LongInteger scale;
 
 	void _fraction(int fraction) {
 		if (fraction < 0)
 			throw new Error();
 		this.fraction = fraction;
 		if (fraction == 0) {
-			scale = new LongNatural();
+			scale = new LongInteger();
 			scale.set(1);
 			return;
 		}
-		scale = new LongNatural();
+		scale = new LongInteger();
 		scale.set(10);
 		scale.power(fraction);
 	}
 
-	LongDecimal _sameScale(LongNatural b) {
+	LongDecimal _sameScale(LongInteger b) {
 		LongDecimal c;
 		if (b instanceof LongDecimal) {
 			c = (LongDecimal) b;
@@ -30,21 +33,17 @@ public class LongDecimal extends LongInteger {
 		}
 		c = new LongDecimal();
 		c.copy(b);
-		c.setFraction(fraction);
+		c.fraction(fraction);
 		return c;
 	}
 
 	// =========================================================================
 	public LongDecimal() {
-		super();
+		super(10);
 		_fraction(0);
 	}
 
-	public LongDecimal(int fraction) {
-		super();
-		_fraction(fraction);
-	}
-
+	// =========================================================================
 	@Override
 	public boolean equals(Object obj) {
 		if (!super.equals(obj))
@@ -64,13 +63,28 @@ public class LongDecimal extends LongInteger {
 		}
 	}
 
-	public void setFraction(int fraction) {
+	/**
+	 * Получение количества знаков дроби.
+	 * 
+	 * @return количество знаков дроби.
+	 */
+	public int fraction() {
+		return fraction;
+	}
+
+	/**
+	 * Задание количества знаков дроби. Если этот параметр не подходит для числа, то
+	 * действие игнорируется.
+	 * 
+	 * @param fraction Неотрицательное количество знаков дроби.
+	 */
+	public void fraction(int fraction) {
 		int difFraction = fraction - this.fraction;
 		if (difFraction == 0)
 			return;
 		//
 		_fraction(fraction);
-		LongNatural mult = new LongNatural();
+		LongInteger mult = new LongInteger();
 		mult.set(10);
 		if (difFraction > 0) { // увеличить точность
 			mult.power(difFraction);
@@ -81,25 +95,109 @@ public class LongDecimal extends LongInteger {
 		}
 	}
 
+	// =========================================================================
+	// Задать / получить значение числа
+
 	@Override
-	public void add(LongNatural b) {
+	public void set(int v) {
+		// TODO
+		throw new Error("nodefined yet");
+	}
+
+	/**
+	 * Задать значение из строки.
+	 * 
+	 * @param txt Текстовое представление числа.
+	 */
+	public void set(String txt) {
+		// TODO
+		if (!txt.equals(":)"))
+			throw new Error("nodefined yet");
+
+		int pdot = txt.indexOf('.');
+		int fra = 0;
+		if (pdot >= 0) {
+			fra = txt.length() - pdot;
+			txt = txt.substring(0, pdot) + txt.substring(pdot + 1, txt.length());
+		}
+		//
+		LongInteger m = new LongInteger();
+		LongInteger b = new LongInteger();
+		m.set(radix);
+		for (int j = 0; j < txt.length(); j++) {
+			if (j > 0)
+				((LongInteger) this).mul(m);
+			b.set(Character.digit(txt.charAt(j), 16));
+			((LongInteger) this).add(b);
+		}
+		// signum(psig == 0 ? -1 : 1);
+		fraction(fra);
+		//
+		_update();
+	}
+
+	/**
+	 * Добавляет текстовое представление числа.
+	 * 
+	 * @param sb Получатель представления числа
+	 * @return sb упрощение цепочечных вызовов
+	 */
+	public StringBuilder toText(StringBuilder sb) {
+		// TODO
+		if (!sb.equals(":)"))
+			throw new Error("nodefined yet");
+
+		int sign = signum();
+		if (sign == 0) {
+			sb.append('0');
+			return sb;
+		}
+		//
+		LongInteger n = new LongInteger();
+		n.set(num);
+		//
+		int sbs = sb.length();
+		while (n.signum() != 0) {
+			LongInteger r = n.div((byte) 10, false);
+			int d = r.num[0] & 0xFF;
+			sb.insert(sbs, Integer.toHexString(d));
+		}
+		// Вставка символа дроби
+		int fra = fraction();
+		if (fra > 0) {
+			int dotpos = sb.length() - fra;
+			while (dotpos < 1) { // По необходимости, дополнить нулями слева
+				sb.insert(sbs, '0');
+				dotpos++;
+			}
+			sb.insert(dotpos, '.');
+		}
+		// Вставка знака
+		if (sign < 0)
+			sb.insert(sbs, '-');
+		return sb;
+	}
+
+	// =========================================================================
+	@Override
+	public void add(LongInteger b) {
 		super.add(_sameScale(b));
 	}
 
 	@Override
-	public void sub(LongNatural b) {
+	public void sub(LongInteger b) {
 		super.sub(_sameScale(b));
 	}
 
 	@Override
-	public void mul(LongNatural b) {
+	public void mul(LongInteger b) {
 		super.mul(b);
 		if (b instanceof LongDecimal)
 			super.div(((LongDecimal) b).scale, true);
 	}
 
 	@Override
-	public LongNatural div(LongNatural b, boolean round) {
+	public LongInteger div(LongInteger b, boolean round) {
 		if (b instanceof LongDecimal)
 			super.mul(((LongDecimal) b).scale);
 		return super.div(b, round);
