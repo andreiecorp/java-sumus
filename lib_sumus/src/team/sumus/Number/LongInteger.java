@@ -397,6 +397,7 @@ public class LongInteger {
 	 * @param txt Текстовое представление числа.
 	 */
 	public void set(String txt) {
+		set(0);
 		boolean neg = txt.indexOf('-') == 0;
 		if (neg)
 			txt = txt.substring(1);
@@ -605,13 +606,14 @@ public class LongInteger {
 			LongInteger res2 = new LongInteger();
 			res2.copy(res);
 			res2.shift(1);
-			int sign = res.compare(div);
+			int sign = res2.compare(div);
 			if (sign >= 0)
 				_increment(1);
 		}
 		//
 		_update();
 		signum(sga * sgb);
+		res.signum(sga);
 		return res;
 	}
 

@@ -140,6 +140,24 @@ public class LongDecimal extends LongInteger {
 		return sb;
 	}
 
+	public String toString_no_trailing_zeroes() {
+		StringBuilder sb = toText(new StringBuilder());
+		int ppos = sb.indexOf(".");
+		if (ppos > 0) {
+			for (int i = sb.length() - 1; i >= 0; i--) {
+				char ch = sb.charAt(i);
+				if (ch == '0') {
+					sb.deleteCharAt(i);
+					continue;
+				}
+				if (ch == '.')
+					sb.deleteCharAt(i);
+				break;
+			}
+		}
+		return sb.toString();
+	}
+
 	// =========================================================================
 	@Override
 	public void add(LongInteger b) {
