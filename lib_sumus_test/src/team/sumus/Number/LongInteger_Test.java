@@ -10,11 +10,28 @@ import java.math.BigInteger;
 
 public class LongInteger_Test {
 	final static int NUM_ITER = 1000;
-	final static int MAX_DIGITS = 100;
 
-	String[] fix = { "0", "1", "-1", "42", "-31415", "123456789101112131415161718" };
+	public final static String[] fix = { "0", "1", "-1", "42", "-31415", "123456789101112131415161718" };
 
-	RandomNumber rnd = new RandomNumber();
+	RandomNumber rnd = new RandomNumber(100, 0);
+
+	boolean check_set_text(String txta) {
+		LongInteger a = new LongInteger();
+		a.set(txta);
+		return (txta.equals(a.toString()));
+	}
+
+	@Test
+	public void test_set_text() {
+		// fixed numbers
+		for (String s : fix)
+			assertTrue(check_set_text(s));
+		// random digits, numbers
+		for (int i = 0; i < NUM_ITER; i++) {
+			String txta = rnd.integer_str();
+			assertTrue(check_set_text(txta));
+		}
+	}
 
 	boolean check_equals(String txta) {
 		LongInteger a = new LongInteger();
@@ -31,7 +48,7 @@ public class LongInteger_Test {
 			assertTrue(check_equals(s));
 		// random digits, numbers
 		for (int i = 0; i < NUM_ITER; i++) {
-			String txta = rnd.integer_str(rnd.rand(1, MAX_DIGITS));
+			String txta = rnd.integer_str();
 			assertTrue(check_equals(txta));
 		}
 	}
@@ -57,24 +74,6 @@ public class LongInteger_Test {
 		}
 	}
 
-	boolean check_set_text(String txta) {
-		LongInteger a = new LongInteger();
-		a.set(txta);
-		return (txta.equals(a.toString()));
-	}
-
-	@Test
-	public void test_set_text() {
-		// fixed numbers
-		for (String s : fix)
-			assertTrue(check_set_text(s));
-		// random digits, numbers
-		for (int i = 0; i < NUM_ITER; i++) {
-			String txta = rnd.integer_str(rnd.rand(1, MAX_DIGITS));
-			assertTrue(check_set_text(txta));
-		}
-	}
-
 	boolean check_copy(String txta) {
 		LongInteger a = new LongInteger();
 		LongInteger b = new LongInteger();
@@ -90,7 +89,7 @@ public class LongInteger_Test {
 			assertTrue(check_copy(s));
 		// random digits, numbers
 		for (int i = 0; i < NUM_ITER; i++) {
-			String txta = rnd.integer_str(rnd.rand(1, MAX_DIGITS));
+			String txta = rnd.integer_str();
 			assertTrue(check_copy(txta));
 		}
 	}
@@ -117,8 +116,8 @@ public class LongInteger_Test {
 				assertTrue(check_add(s0, s1));
 		// random digits, numbers
 		for (int i = 0; i < NUM_ITER; i++) {
-			String txta = rnd.integer_str(rnd.rand(1, MAX_DIGITS));
-			String txtb = rnd.integer_str(rnd.rand(1, MAX_DIGITS));
+			String txta = rnd.integer_str();
+			String txtb = rnd.integer_str();
 			assertTrue(check_add(txta, txtb));
 		}
 	}
@@ -145,8 +144,8 @@ public class LongInteger_Test {
 				assertTrue(check_sub(s0, s1));
 		// random digits, numbers
 		for (int i = 0; i < NUM_ITER; i++) {
-			String txta = rnd.integer_str(rnd.rand(1, MAX_DIGITS));
-			String txtb = rnd.integer_str(rnd.rand(1, MAX_DIGITS));
+			String txta = rnd.integer_str();
+			String txtb = rnd.integer_str();
 			assertTrue(check_sub(txta, txtb));
 		}
 	}
@@ -173,8 +172,8 @@ public class LongInteger_Test {
 				assertTrue(check_mul(s0, s1));
 		// random digits, numbers
 		for (int i = 0; i < NUM_ITER; i++) {
-			String txta = rnd.integer_str(rnd.rand(1, MAX_DIGITS));
-			String txtb = rnd.integer_str(rnd.rand(1, MAX_DIGITS));
+			String txta = rnd.integer_str();
+			String txtb = rnd.integer_str();
 			assertTrue(check_mul(txta, txtb));
 		}
 	}
@@ -196,11 +195,6 @@ public class LongInteger_Test {
 		boolean ok = true;
 		ok &= dd[0].toString().equals(a.toString());
 		ok &= dd[1].toString().equals(c.toString());
-		if(!ok) {
-			System.out.printf("  %s / %s\n", txta, txtb);
-			System.out.printf("  %s : %s\n", dd[0].toString(), dd[1].toString());
-			System.out.printf("  %s : %s\n", a.toString(), c.toString());
-		}
 		return ok;
 	}
 
@@ -212,8 +206,8 @@ public class LongInteger_Test {
 				assertTrue(check_div(s0, s1));
 		// random digits, numbers
 		for (int i = 0; i < NUM_ITER; i++) {
-			String txta = rnd.integer_str(rnd.rand(1, MAX_DIGITS));
-			String txtb = rnd.integer_str(rnd.rand(1, MAX_DIGITS));
+			String txta = rnd.integer_str();
+			String txtb = rnd.integer_str();
 			assertTrue(check_div(txta, txtb));
 		}
 	}

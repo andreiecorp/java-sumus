@@ -125,8 +125,7 @@ public class LongDecimal extends LongInteger {
 		int sbs = sb.length();
 		super.toText(sb);
 		int sig = signum();
-		if (sig == 0)
-			return sb;
+//		if (sig == 0)	return sb;
 		if (sig < 0)
 			sbs++;
 		int frac = fraction();
