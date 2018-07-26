@@ -1,42 +1,108 @@
 package team.sumus.Number;
 
+import java.math.BigDecimal;
+
 public class LongDecimal extends LongInteger {
 	// =========================================================================
 	/** Количество десятичных цифр в дробной части. */
-	int fraction;
+	public final int scale;
 	/** Вспомогательная величина, скрытый делитель */
-	LongInteger scale;
+	LongInteger scaleQuotient;
 
-	/**
-	 * Задание дробной части. Не является преобразованием формата.
-	 * 
-	 * @param fraction неотрицательное количество дробных символов.
-	 */
-	void _fraction(int fraction) {
-		if (fraction < 0)
-			throw new Error();
-		this.fraction = fraction;
-		if (fraction == 0) {
-			scale = new LongInteger();
-			scale.set(1);
-			return;
-		}
-		scale = new LongInteger();
-		scale.set(radix);
-		scale.power(fraction);
-	}
-
-	LongDecimal _sameScale(LongInteger b) {
-		LongDecimal c = new LongDecimal();
-		c.copy(b);
-		c.fraction(fraction);
-		return c;
+	final LongInteger _ScaleQuotient(int sca) {
+		LongInteger q = new LongInteger();
+		q.set_integer(radix);
+		q.power(sca);
+		return q;
 	}
 
 	// =========================================================================
-	public LongDecimal() {
-		super(10);
-		_fraction(0);
+	public LongDecimal(int sca) {
+		super();
+		if (sca < 0)
+			throw new Error();
+		scale = sca;
+		scaleQuotient = _ScaleQuotient(scale);
+	}
+
+	public LongDecimal(String txt) {
+		super();
+		//
+		int pdot = txt.indexOf('.');
+		if (pdot >= 0) {
+			scale = txt.length() - (pdot + 1);
+			txt = txt.substring(0, pdot) + txt.substring(pdot + 1, txt.length());
+		} else
+			scale = 0;
+		scaleQuotient = _ScaleQuotient(scale);
+		//
+		set_integer(txt);
+	}
+
+	/**
+	 * Приведение числа к точности базового числа. Если число уже требуемой
+	 * точности, то возвращается это же число без создания нового экземпляра. Если
+	 * число целое, считаем точность 0 знаков после разделителя.
+	 * 
+	 * @param b
+	 * @return Целое с заданной точностью для внутренних действий.
+	 */
+	final LongInteger _sameScale(LongInteger b) {
+		// проверим scale
+		int sca;
+		if (b instanceof LongDecimal)
+			sca = ((LongDecimal) b).scale;
+		else
+			sca = 0;
+		if (scale == sca)
+			return b;
+		// при разном scale нужно сделать одинаковый
+		LongInteger c = b.create_integer();
+		int dsca = scale - sca;
+		if (dsca < 0)
+			c.div(_ScaleQuotient(-dsca), true);
+		else
+			c.mul(_ScaleQuotient(dsca));
+		return c;
+	}
+
+	/**
+	 * Изменение количества знаков дроби. Если количество знаков больше, чем у
+	 * базового числа, происходит добавление нулей справа. Если количество знаков
+	 * меньше, чем у базового числа, происходит округление.
+	 * 
+	 * @param sca Неотрицательное количество знаков дроби.
+	 * @return Новое число с заданной точностью.
+	 */
+	public LongDecimal changeScale(int sca) {
+		LongDecimal b = new LongDecimal(sca);
+		b.set_integer(b._sameScale(this));
+		return b;
+	}
+
+	// =========================================================================
+	// Копирование
+
+	/**
+	 * Копирование содержимого
+	 * 
+	 * @param b источник содержимого
+	 */
+	final void _copy_decimal(LongDecimal b) {
+		if (scale != b.scale)
+			throw new Error();
+		set_integer(b);
+	}
+
+	/**
+	 * Создание копии
+	 * 
+	 * @return новый экземпляр копии
+	 */
+	public final LongDecimal copy_decimal() {
+		LongDecimal b = new LongDecimal(scale);
+		b._copy_decimal(this);
+		return b;
 	}
 
 	// =========================================================================
@@ -44,80 +110,26 @@ public class LongDecimal extends LongInteger {
 	public boolean equals(Object obj) {
 		if (!super.equals(obj))
 			return false;
-		LongDecimal n = (LongDecimal) obj;
-		if (fraction != n.fraction)
+		LongDecimal b = (LongDecimal) obj;
+		if (scale != b.scale)
 			return false;
 		return true;
 	}
 
-	@Override
-	public void copy(Object obj) {
-		super.copy(obj);
-		if (!(obj instanceof LongDecimal))
-			return;
-		LongDecimal b = (LongDecimal) obj;
-		_fraction(b.fraction);
-	}
-
-	/**
-	 * Получение количества знаков дроби.
-	 * 
-	 * @return количество знаков дроби.
-	 */
-	public int fraction() {
-		return fraction;
-	}
-
-	/**
-	 * Задание количества знаков дроби. Если этот параметр не подходит для числа, то
-	 * действие игнорируется.
-	 * 
-	 * @param fraction Неотрицательное количество знаков дроби.
-	 */
-	public void fraction(int fraction) {
-		int difFraction = fraction - this.fraction;
-		if (difFraction == 0)
-			return;
-		//
-		_fraction(fraction);
-		LongInteger mult = new LongInteger();
-		mult.set(10);
-		if (difFraction > 0) { // увеличить точность
-			mult.power(difFraction);
-			mul(mult);
-		} else { // уменьшить точность с округлением
-			mult.power(-difFraction);
-			div(mult, true);
-		}
+	public final boolean equals_decimal(BigDecimal b) {
+		if (b == null)
+			return false;
+		if (scale != b.scale())
+			return false;
+		return equals_integer(b.unscaledValue());
 	}
 
 	// =========================================================================
 	// Задать / получить значение числа
 
-	@Override
-	public void set(int v) {
-		super.set(v);
-		_fraction(0);
-	}
-
-	@Override
-	public void set(byte[] num) {
-		super.set(num);
-		_fraction(0);
-	}
-
-	@Override
-	public void set(String txt) {
-		_fraction(0);
-		int pdot = txt.indexOf('.');
-		int frac;
-		if (pdot >= 0) {
-			frac = txt.length() - (pdot + 1);
-			txt = txt.substring(0, pdot) + txt.substring(pdot + 1, txt.length());
-		} else
-			frac = 0;
-		super.set(txt);
-		_fraction(frac);
+	public void set_decimal(int v) {
+		set_integer(v);
+		_mul_integer(scaleQuotient);
 	}
 
 	@Override
@@ -125,16 +137,14 @@ public class LongDecimal extends LongInteger {
 		int sbs = sb.length();
 		super.toText(sb);
 		int sig = signum();
-//		if (sig == 0)	return sb;
 		if (sig < 0)
 			sbs++;
-		int frac = fraction();
-		if (frac > 0) {
+		if (scale > 0) {
 			int ndig = sb.length() - sbs;
-			for (int i = ndig; i <= frac; i++) // По необходимости, дополнить нулями слева
+			for (int i = ndig; i <= scale; i++) // По необходимости, дополнить нулями слева
 				sb.insert(sbs, '0');
 			// Вставка символа дроби
-			sb.insert(sb.length() - frac, '.');
+			sb.insert(sb.length() - scale, '.');
 		}
 		return sb;
 	}
@@ -158,28 +168,35 @@ public class LongDecimal extends LongInteger {
 	}
 
 	// =========================================================================
+
 	@Override
 	public void add(LongInteger b) {
-		super.add(_sameScale(b));
+		b = _sameScale(b);
+		_add_integer(b);
 	}
 
 	@Override
 	public void sub(LongInteger b) {
-		super.sub(_sameScale(b));
+		b = _sameScale(b);
+		_sub_integer(b);
 	}
 
 	@Override
 	public void mul(LongInteger b) {
-		super.mul(b);
-		if (b instanceof LongDecimal)
-			super.div(((LongDecimal) b).scale, true);
+		_mul_integer(b);
+		if (b instanceof LongDecimal) {
+			LongDecimal d = (LongDecimal) b;
+			_div_integer(d.scaleQuotient, true);
+		}
 	}
 
 	@Override
 	public LongInteger div(LongInteger b, boolean round) {
-		if (b instanceof LongDecimal)
-			super.mul(((LongDecimal) b).scale);
-		return super.div(b, round);
+		if (b instanceof LongDecimal) {
+			LongDecimal d = (LongDecimal) b;
+			_mul_integer(d.scaleQuotient);
+		}
+		return _div_integer(b, round);
 	}
 
 }

@@ -15,10 +15,20 @@ public class LongInteger_Test {
 
 	RandomNumber rnd = new RandomNumber(100, 0);
 
+	boolean log_message(String txta, BigInteger biga, LongInteger a, String test) {
+		boolean ok = a.equals_integer(biga);
+		if (!ok) {
+			System.out.printf("test %s: src %s\n", test, txta);
+			System.out.printf(" big  %s\n", biga.toString());
+			System.out.printf(" long %s\n\n", a.toString());
+		}
+		return ok;
+	}
+
 	boolean check_set_text(String txta) {
-		LongInteger a = new LongInteger();
-		a.set(txta);
-		return (txta.equals(a.toString()));
+		BigInteger biga = new BigInteger(txta);
+		LongInteger a = LongInteger.create_integer(txta);
+		return log_message(txta, biga, a, "set text");
 	}
 
 	@Test
@@ -33,23 +43,21 @@ public class LongInteger_Test {
 		}
 	}
 
-	boolean check_equals(String txta) {
-		LongInteger a = new LongInteger();
-		LongInteger b = new LongInteger();
-		a.set(txta);
-		b.set(txta);
-		return (a.equals(b));
+	boolean check_copy(String txta) {
+		LongInteger a = LongInteger.create_integer(txta);
+		LongInteger b = a.create_integer();
+		return a.equals(b);
 	}
 
 	@Test
-	public void test_equals() {
+	public void test_copy() {
 		// fixed numbers
 		for (String s : fix)
-			assertTrue(check_equals(s));
+			assertTrue(check_copy(s));
 		// random digits, numbers
 		for (int i = 0; i < NUM_ITER; i++) {
 			String txta = rnd.integer_str();
-			assertTrue(check_equals(txta));
+			assertTrue(check_copy(txta));
 		}
 	}
 
@@ -58,7 +66,7 @@ public class LongInteger_Test {
 			txta = txta.substring(0, 9);
 		int val = Integer.parseInt(txta);
 		LongInteger a = new LongInteger();
-		a.set(val);
+		a.set_integer(val);
 		return (val == Integer.parseInt(a.toString()));
 	}
 
@@ -74,38 +82,16 @@ public class LongInteger_Test {
 		}
 	}
 
-	boolean check_copy(String txta) {
-		LongInteger a = new LongInteger();
-		LongInteger b = new LongInteger();
-		a.set(txta);
-		b.copy(a);
-		return (a.equals(b));
-	}
-
-	@Test
-	public void test_copy() {
-		// fixed numbers
-		for (String s : fix)
-			assertTrue(check_copy(s));
-		// random digits, numbers
-		for (int i = 0; i < NUM_ITER; i++) {
-			String txta = rnd.integer_str();
-			assertTrue(check_copy(txta));
-		}
-	}
-
 	boolean check_add(String txta, String txtb) {
 		BigInteger biga = new BigInteger(txta);
 		BigInteger bigb = new BigInteger(txtb);
-		LongInteger a = new LongInteger();
-		LongInteger b = new LongInteger();
-		a.set(txta);
-		b.set(txtb);
+		LongInteger a = LongInteger.create_integer(txta);
+		LongInteger b = LongInteger.create_integer(txtb);
 		//
 		biga = biga.add(bigb);
 		a.add(b);
 		//
-		return biga.toString().equals(a.toString());
+		return a.equals_integer(biga);
 	}
 
 	@Test
@@ -125,15 +111,13 @@ public class LongInteger_Test {
 	boolean check_sub(String txta, String txtb) {
 		BigInteger biga = new BigInteger(txta);
 		BigInteger bigb = new BigInteger(txtb);
-		LongInteger a = new LongInteger();
-		LongInteger b = new LongInteger();
-		a.set(txta);
-		b.set(txtb);
+		LongInteger a = LongInteger.create_integer(txta);
+		LongInteger b = LongInteger.create_integer(txtb);
 		//
 		biga = biga.subtract(bigb);
 		a.sub(b);
 		//
-		return biga.toString().equals(a.toString());
+		return a.equals_integer(biga);
 	}
 
 	@Test
@@ -153,15 +137,13 @@ public class LongInteger_Test {
 	boolean check_mul(String txta, String txtb) {
 		BigInteger biga = new BigInteger(txta);
 		BigInteger bigb = new BigInteger(txtb);
-		LongInteger a = new LongInteger();
-		LongInteger b = new LongInteger();
-		a.set(txta);
-		b.set(txtb);
+		LongInteger a = LongInteger.create_integer(txta);
+		LongInteger b = LongInteger.create_integer(txtb);
 		//
 		biga = biga.multiply(bigb);
 		a.mul(b);
 		//
-		return biga.toString().equals(a.toString());
+		return a.equals_integer(biga);
 	}
 
 	@Test
@@ -181,21 +163,16 @@ public class LongInteger_Test {
 	boolean check_div(String txta, String txtb) {
 		BigInteger biga = new BigInteger(txta);
 		BigInteger bigb = new BigInteger(txtb);
-		LongInteger a = new LongInteger();
-		LongInteger b = new LongInteger();
-		a.set(txta);
-		b.set(txtb);
+		LongInteger a = LongInteger.create_integer(txta);
+		LongInteger b = LongInteger.create_integer(txtb);
 		//
 		if (b.signum() == 0)
 			return true; // do not check division on zero
 		//
 		BigInteger[] dd = biga.divideAndRemainder(bigb);
-		LongInteger c = a.div(b, false);
+		LongInteger c = a._div_integer(b, false);
 		//
-		boolean ok = true;
-		ok &= dd[0].toString().equals(a.toString());
-		ok &= dd[1].toString().equals(c.toString());
-		return ok;
+		return (a.equals_integer(dd[0])) && (c.equals_integer(dd[1]));
 	}
 
 	@Test

@@ -1,5 +1,6 @@
 package team.sumus.Number;
 
+import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 
@@ -8,49 +9,532 @@ public class LongInteger {
 	 * Основание системы счисления представления числа. Важно для текстового
 	 * представления и рациональных чисел.
 	 */
-	public final byte radix;
-
-	// =========================================================================
-	/** Массив хранения числа BigEndian */
-	byte[] num;
+	public static final byte radix = 10;
 
 	/** признак отрицательного числа */
 	boolean neg;
 
+	/**
+	 * Массив хранения числа BigEndian. После выполнения внутренних операций не
+	 * должно быть нулевых байтов "слева". Ноль представлен значением "null"
+	 */
+	byte[] num;
+
 	// =========================================================================
-	// вспомогательные величины и методы
+	public LongInteger() {
+	}
+
+	// =========================================================================
+	// Создание по образцу
 
 	/**
-	 * Преобразование размера в битах в достаточный размер в байтах.
+	 * Создание копии
 	 * 
-	 * @param bits размер в битах
-	 * @return размер в байтах.
+	 * @return новый экземпляр копии
 	 */
-	static int _bits2bytes(int bits) {
-		return (bits + Byte.SIZE - 1) / Byte.SIZE;
+	public final LongInteger create_integer() {
+		LongInteger b = new LongInteger();
+		b.set_integer(this);
+		return b;
+	}
+
+	/**
+	 * Создание экземпляра по текстовому значению
+	 * 
+	 * @return новый экземпляр
+	 */
+	public static final LongInteger create_integer(String txt) {
+		LongInteger b = new LongInteger();
+		b.set_integer(txt);
+		return b;
+	}
+
+	// =========================================================================
+
+	final int _size() {
+		return (num == null) ? 0 : num.length;
+	}
+
+	/** Сокращение старших нулевых байтов. */
+	final void _update() {
+		num = _size_zero_trim(num);
+		if (num == null)
+			neg = false;
+	}
+
+	// =========================================================================
+	// Задать значение.
+
+	/**
+	 * Задать примитивное значение.
+	 * 
+	 * @param v новое целое значение числа.
+	 */
+	public final void set_integer(int v) {
+		if (neg = v < 0)
+			v = -v;
+		num = ByteBuffer.allocate(Integer.BYTES).putInt(v).array();
+		_update();
+	}
+
+	/**
+	 * Задать значение из строки.
+	 * 
+	 * @param txt строка
+	 */
+	public final void set_integer(String txt) {
+		set_integer(0);
+		boolean neg = txt.indexOf('-') == 0;
+		if (neg)
+			txt = txt.substring(1);
+		//
+		LongInteger dig = new LongInteger();
+		LongInteger rdx = new LongInteger();
+		rdx.set_integer(radix);
+		for (int j = 0; j < txt.length(); j++) {
+			if (j > 0)
+				_mul_integer(rdx);
+			dig.set_integer(Character.digit(txt.charAt(j), 16));
+			_add_integer(dig);
+		}
+		//
+		signum(neg ? -1 : 1);
+	}
+
+	/**
+	 * Задать значение из объекта.
+	 * 
+	 * @param b источник содержимого
+	 */
+	public final void set_integer(LongInteger b) {
+		num = (b.num == null) ? null : Arrays.copyOf(b.num, b.num.length);
+		neg = b.neg;
+	}
+
+	// =========================================================================
+	// Задать / получить значение числа
+
+	/**
+	 * Получение знака числа.
+	 * 
+	 * @return -1, 0, 1 если значение этого числа отрицательное, ноль или
+	 *         положительное.
+	 */
+	public int signum() {
+		return (num == null) ? 0 : (neg ? -1 : 1);
+	}
+
+	/**
+	 * Задание знака числа. Если знак==0, то это обнуление числа.
+	 * 
+	 * @param v -1, 0, 1 новый знак числа
+	 */
+	public void signum(int v) {
+		if (v == 0)
+			set_integer(0);
+		else
+			neg = signum() == 0 ? false : v < 0;
+	}
+
+	public void negate() {
+		if (signum() != 0)
+			neg = !neg;
+	}
+
+	// =========================================================================
+	// Сравнение
+
+	final int _compare_integer(LongInteger b) {
+		LongInteger a = create_integer();
+		a.sub(b);
+		return a.signum();
+	}
+
+	/**
+	 * Сравнение.
+	 * 
+	 * @param b второе число
+	 * @return -1, 0, 1 если первое число меньше, равно или больше.
+	 */
+	public int compare(LongInteger b) {
+		return _compare_integer(b);
+	}
+
+	// =========================================================================
+	// Сложение
+
+	/**
+	 * Сложение чисел. Если второе слагаемое больше по размеру, то его старшие байты
+	 * в сложении не участвуют. Перенос не вычисляется. Если второе слагаемое
+	 * нулевое, то фактически нет сложения независимо от переноса.
+	 * 
+	 * @param b второе слагаемое
+	 * @param z входящий перенос
+	 * @return 0, 1 исходящий перенос
+	 */
+	final int _add(LongInteger b, int z) {
+		byte[] nmb = b.num;
+		for (int i = num.length - 1, j = nmb.length - 1; i >= 0; i--) {
+			z += (num[i] & 0xFF) + (j < 0 ? 0 : nmb[j--] & 0xFF);
+			num[i] = (byte) (z & 0xFF);
+			z = z >> Byte.SIZE;
+		}
+		return z;
+	}
+
+	/**
+	 * Сложение динамических целых.
+	 * 
+	 * @param b второе слагаемое
+	 */
+	final void _add_integer(LongInteger b) {
+		int sgb = b.signum();
+		if (sgb == 0) // второе слагаемое == 0
+			return;
+		//
+		int sga = signum();
+		if (sga == 0) { // первое слагаемое == 0
+			set_integer(b);
+			return;
+		}
+		//
+		if (sga == sgb) { // знаки ненулевых слагаемых равны.
+			// Возможен перенос 1 бит, количество бит на 1 больше индекса старшего бита
+			int siz = _bits2bytes(Math.max(_bitHighest(), b._bitHighest()) + 2);
+			num = _size_set(num, siz);
+			_add(b, 0);
+		} else { // Знаки ненулевых слагаемых разные. Фактически это вычитание.
+			num = _size_set(num, Math.max(num.length, b.num.length));
+			if (_sub(b, 0) < 0) { // "вычитаемое" оказалось больше
+				_complement();
+				neg = !neg;
+			}
+		}
+		_update();
+	}
+
+	/**
+	 * Сложение динамических чисел.
+	 * 
+	 * @param b второе слагаемое
+	 */
+	public void add(LongInteger b) {
+		_add_integer(b);
+	}
+
+	// =========================================================================
+	// Вычитание
+
+	/**
+	 * Вычитание чисел. Если вычитаемо больше по размеру, то его старшие байты в
+	 * сложении не участвуют.
+	 * 
+	 * @param b вычитаемое
+	 * @param z входящий заём
+	 * @return 0, -1 исходящий заём
+	 */
+	final int _sub(LongInteger b, int z) {
+		byte[] nmb = b.num;
+		for (int i = num.length - 1, j = nmb.length - 1; i >= 0; i--) {
+			z += (num[i] & 0xFF) - (j < 0 ? 0 : nmb[j--] & 0xFF);
+			num[i] = (byte) (z & 0xFF);
+			z = z >> Byte.SIZE;
+		}
+		return z;
+	}
+
+	/**
+	 * Вычитание динамических чисел.
+	 * 
+	 * @param b вычитаемое
+	 */
+	final void _sub_integer(LongInteger b) {
+		negate();
+		_add_integer(b);
+		negate();
+	}
+
+	/**
+	 * Вычитание динамических целых.
+	 * 
+	 * @param b вычитаемое
+	 */
+	public void sub(LongInteger b) {
+		_sub_integer(b);
+	}
+
+	// =========================================================================
+	// Умножение
+
+	/**
+	 * Умножение чисел.
+	 * 
+	 * @param b первый множитель, результат.
+	 * @param c второй множитель
+	 */
+	final void _mul(LongInteger b, LongInteger c) {
+		byte[] nmb = b.num;
+		byte[] nmc = c.num;
+		num = new byte[nmb.length + nmc.length];
+		//
+		int l = num.length - 1;
+		for (int i = nmb.length - 1; i >= 0; i--) {
+			int k = l--;
+			byte bb = nmb[i];
+			int x = 0;
+			for (int j = nmc.length - 1; j >= 0; j--) {
+				x += (bb & 0xFF) * (nmc[j] & 0xFF);
+				x += (num[k] & 0xFF);
+				num[k--] = (byte) (x & 0xFF);
+				x >>= Byte.SIZE;
+			}
+			while (x != 0) {
+				x += (byte) (num[k] & 0xFF);
+				num[k--] = (byte) (x & 0xFF);
+				x >>= Byte.SIZE;
+			}
+		}
+	}
+
+	final void _mul_integer(LongInteger b) {
+		int sga = signum();
+		if (sga == 0)
+			return;
+		int sgb = b.signum();
+		if (sgb == 0)
+			signum(0);
+		else {
+			_mul(this, b);
+			_update();
+			signum(sga * sgb);
+		}
+	}
+
+	/**
+	 * Умножение.
+	 * 
+	 * @param b сомножитель.
+	 */
+	public void mul(LongInteger b) {
+		_mul_integer(b);
+	}
+
+	// =========================================================================
+	// Деление
+
+	final byte _div_integer(byte v, boolean round) {
+		if (v == 0)
+			throw new Error(); // Деление на 0
+		//
+		if (signum() == 0) // 0 при делении даёт 0/0
+			return 0;
+		//
+		int x = 0;
+		int y = (v & 0xFF);
+		for (int i = 0; i < num.length; i++) {
+			x = (x << 8);
+			x = x | (num[i] & 0xFF);
+			num[i] = (byte) (x / y);
+			x = x % y;
+		}
+		if (round && (x >= (y / 2)))
+			_increment(1);
+		_update();
+		//
+		return (byte) x; // остаток
+	}
+
+	final LongInteger _div_integer(LongInteger b, boolean round) {
+		int sgb = b.signum();
+		if (sgb == 0)// Деление на 0
+			throw new Error();
+		int sga = signum();
+		if (sga == 0) // 0 при делении даёт 0
+			return new LongInteger();
+		//
+		int nbit = _bitHighest() - b._bitHighest();
+		// при округлении может понадобиться работа с заведомо нулевым результатом, но
+		// ненулевым остатком
+		if (round)
+			nbit++;
+		if (nbit < 0) {
+			LongInteger res = create_integer();
+			set_integer(0);
+			return res;
+		}
+		//
+		LongInteger res = create_integer();
+		res.signum(1);
+		//
+		LongInteger div = b.create_integer();
+		div.signum(1);
+		div.shift(nbit);
+		//
+		num = new byte[_bits2bytes(nbit + 1)];
+		for (; nbit >= 0; nbit--) {
+			_shl(1);
+			int cmp = res.compare(div);
+			if (cmp >= 0) {
+				res._sub_integer(div);
+				_increment(1);
+			}
+			if (nbit > 0)
+				div.shift(-1);
+		}
+		//
+		if (round) {
+			LongInteger res2 = res.create_integer();
+			res2.shift(1);
+			int sign = res2.compare(div);
+			if (sign >= 0)
+				_increment(1);
+		}
+		//
+		_update();
+		signum(sga * sgb);
+		res.signum(sga);
+		return res;
+	}
+
+	/**
+	 * Деление на число (беззнаковый байт) с получением неполного частного и
+	 * остатка.
+	 * 
+	 * @param b     Делитель.
+	 * @param round Признак необходимости округления. Остаток при этом не меняется.
+	 * @return Остаток деления.
+	 */
+	public byte div(byte v, boolean round) {
+		return _div_integer(v, round);
+	}
+
+	/**
+	 * Деление с получением неполного частного и остатка.
+	 * 
+	 * <b>ВАЖНО!</b> В Java операция получения остатка деления чисел со знаком
+	 * отличается от математической. Знак остатка приравнивается к знаку делимого. В
+	 * математике остаток всегда неотрицательный.
+	 * 
+	 * @param b     Делитель.
+	 * @param round Признак необходимости округления. Остаток при этом не меняется.
+	 * @return Остаток деления.
+	 */
+	public LongInteger div(LongInteger b, boolean round) {
+		return _div_integer(b, round);
+	}
+
+	// =========================================================================
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		//
+		LongInteger b = (LongInteger) obj;
+		if (neg != b.neg)
+			return false;
+		if (!Arrays.equals(num, b.num))
+			return false;
+		return true;
+	}
+
+	public final boolean equals_integer(BigInteger b) {
+		if (b == null)
+			return false;
+		if (signum() != b.signum())
+			return false;
+		if (signum() == 0)
+			return true;
+		if (b.signum() < 0)
+			b = b.negate();
+		byte[] nmb = _size_zero_trim(b.toByteArray());
+		if (!Arrays.equals(num, nmb))
+			return false;
+		return true;
+	}
+
+	// =========================================================================
+
+	/**
+	 * Добавляет текстовое представление числа.
+	 * 
+	 * @param sb Получатель представления числа
+	 * @return sb упрощение цепочечных вызовов
+	 */
+	public StringBuilder toText(StringBuilder sb) {
+		int sig = signum();
+		if (sig == 0) {
+			sb.append('0');
+			return sb;
+		}
+		//
+		LongInteger b = create_integer();
+		b.neg = false;
+		//
+		int sbs = sb.length();
+		while (b.signum() != 0) {
+			byte r = b._div_integer(radix, false);
+			sb.insert(sbs, Integer.toHexString(r));
+		}
+		// Вставка знака
+		if (sig < 0)
+			sb.insert(sbs, '-');
+		return sb;
+	}
+
+	public String toString() {
+		return toText(new StringBuilder()).toString();
+	}
+
+	// =========================================================================
+
+	/**
+	 * Умножение на степень 2 (сдвиг).
+	 * 
+	 * @param p Степень 2.
+	 */
+	public void shift(int p) {
+		if (num == null)
+			return;
+		if (p == 0) // Сдвиг нулевой ?
+			return;
+		//
+		int numbits = _bitHighest() + 1; // количество значащих битов до операции
+		if (numbits == 0) // Число == "0" ?
+			return;
+		//
+		if (p < 0) { // сдвиг вправо
+			_shr(-p);
+		} else { // сдвиг влево
+			num = _size_set(num, _bits2bytes(numbits + p));
+			_shl(p);
+		}
+		_update();
+	}
+
+	/**
+	 * Возведение в неотрицательную степень.
+	 * 
+	 * @param p Степень.
+	 */
+	public void power(int p) {
+		if (p < 0)
+			throw new Error();
+		if (p <= 1) {
+			if (p == 0)
+				set_integer(1);
+			return;
+		}
+		LongInteger b = create_integer();
+		for (int i = 1; i < p; i++)
+			mul(b);
 	}
 
 	// =========================================================================
 	// скрытые внутренние методы
-
-	void _capacity(int len) {
-		if (len < 0)
-			throw new Error();
-		if (len == 0) {
-			signum(0);
-			return;
-		}
-		int dif = len - num.length;
-		if (dif == 0)
-			return;
-		byte[] n = num;
-		num = new byte[len];
-		if (dif > 0) {
-			System.arraycopy(n, 0, num, dif, n.length);
-		} else {
-			System.arraycopy(n, -dif, num, 0, len);
-		}
-	}
 
 	/** Перестановка байтов числа: первый-последний, второй-предпоследний, ... */
 	void _reverseBytes() {
@@ -65,20 +549,6 @@ public class LongInteger {
 			num[i0++] = a1;
 			num[i1--] = a0;
 		}
-	}
-
-	/**
-	 * Получение индекса старшего значащего байта. Если все байты нулевые, результат
-	 * равен длине массива.
-	 * 
-	 * @return Индекс старшего значащего байта.
-	 */
-	int _byteHighest() {
-		int i = 0;
-		for (; i < num.length; i++)
-			if (num[i] != 0)
-				break;
-		return i;
 	}
 
 	/**
@@ -119,13 +589,6 @@ public class LongInteger {
 			return p;
 		}
 		return -1;
-	}
-
-	/** Сокращение старших нулевых байтов. */
-	void _update() {
-		int cap = num.length - _byteHighest();
-		_capacity(cap);
-		neg &= cap != 0;
 	}
 
 	// =========================================================================
@@ -220,452 +683,69 @@ public class LongInteger {
 		}
 	}
 
-	/**
-	 * Сложение двух чисел. Если второе слагаемое больше по размеру, то его старшие
-	 * байты в сложении не участвуют. Перенос не вычисляется. Если второе слагаемое
-	 * нулевое, то фактически нет сложения независимо от переноса.
-	 * 
-	 * @param b второе слагаемое
-	 * @param z входящий перенос
-	 * @return 0, 1 исходящий перенос
-	 */
-	int _add(LongInteger b, int z) {
-		byte[] nmb = b.num;
-		for (int i = num.length - 1, j = nmb.length - 1; i >= 0; i--) {
-			z += (num[i] & 0xFF) + (j < 0 ? 0 : nmb[j--] & 0xFF);
-			num[i] = (byte) (z & 0xFF);
-			z = z >> Byte.SIZE;
-		}
-		return z;
-	}
-
-	/**
-	 * Вычитание двух чисел. Если вычитаемо больше по размеру, то его старшие байты
-	 * в сложении не участвуют.
-	 * 
-	 * @param b вычитаемое
-	 * @param z входящий заём
-	 * @return 0, -1 исходящий заём
-	 */
-	int _sub(LongInteger b, int z) {
-		byte[] nmb = b.num;
-		for (int i = num.length - 1, j = nmb.length - 1; i >= 0; i--) {
-			z += (num[i] & 0xFF) - (j < 0 ? 0 : nmb[j--] & 0xFF);
-			num[i] = (byte) (z & 0xFF);
-			z = z >> Byte.SIZE;
-		}
-		return z;
-	}
-
-	/**
-	 * Умножение двух чисел.
-	 * 
-	 * @param b первый множитель
-	 * @param c второй множитель
-	 */
-	void _mul(LongInteger b, LongInteger c) {
-		byte[] nmb = b.num;
-		byte[] nmc = c.num;
-		num = new byte[nmb.length + nmc.length];
-		//
-		int l = num.length - 1;
-		for (int i = nmb.length - 1; i >= 0; i--) {
-			int k = l--;
-			byte bb = nmb[i];
-			int x = 0;
-			for (int j = nmc.length - 1; j >= 0; j--) {
-				x += (bb & 0xFF) * (nmc[j] & 0xFF);
-				x += (num[k] & 0xFF);
-				num[k--] = (byte) (x & 0xFF);
-				x >>= Byte.SIZE;
-			}
-			while (x != 0) {
-				x += (byte) (num[k] & 0xFF);
-				num[k--] = (byte) (x & 0xFF);
-				x >>= Byte.SIZE;
-			}
-		}
-	}
-
 	// =========================================================================
-	public LongInteger(int radix) {
-		if (radix < 2 || radix > 16)
-			throw new Error();
-		this.radix = (byte) radix;
-		signum(0);
-	}
-
-	public LongInteger() {
-		this(10);
-	}
-
-	// =========================================================================
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
-		//
-		LongInteger b = (LongInteger) obj;
-		if (neg != b.neg)
-			return false;
-		if (!Arrays.equals(num, b.num))
-			return false;
-		return true;
-	}
-
-	public void copy(Object obj) {
-		if (!(obj instanceof LongInteger))
-			return;
-		LongInteger b = (LongInteger) obj;
-		num = Arrays.copyOf(b.num, b.num.length);
-		neg = b.neg;
-	}
-
-	// =========================================================================
-	// Задать / получить значение числа
+	// вспомогательные величины и методы
 
 	/**
-	 * Получение знака числа.
+	 * Преобразование размера в битах в достаточный размер в байтах.
 	 * 
-	 * @return -1, 0, 1 если значение этого числа отрицательное, ноль или
-	 *         положительное.
+	 * @param bits размер в битах
+	 * @return размер в байтах.
 	 */
-	public int signum() {
-		return (num.length == 0) ? 0 : (neg ? -1 : 1);
+	static int _bits2bytes(int bits) {
+		return (bits + Byte.SIZE - 1) / Byte.SIZE;
 	}
 
 	/**
-	 * Задание знака числа. Если знак==0, то это обнуление числа.
+	 * Получение индекса старшего значащего байта. Если все байты нулевые, результат
+	 * равен длине массива.
 	 * 
-	 * @param v -1, 0, 1 новый знак числа
+	 * @return Индекс старшего значащего байта.
 	 */
-	public void signum(int v) {
-		if (v == 0)
-			set(0);
-		else
-			neg = signum() == 0 ? false : v < 0;
+	static int _byte_highest(byte[] n) {
+		int i = 0;
+		for (; i < n.length; i++)
+			if (n[i] != 0)
+				break;
+		return i;
 	}
 
-	public void negate() {
-		if (signum() != 0)
-			neg = !neg;
+	static final int _size(byte[] n) {
+		return (n == null) ? 0 : n.length;
 	}
 
 	/**
-	 * Задать примитивное значение.
+	 * Изменение размера массива числа с сохранением содержимого. Байты
+	 * добавляются/удаляются в старших разрядах. Добавляемые байты = 0. Если нет
+	 * изменения размер, возвращается исходный массив.
 	 * 
-	 * @param v новое целое значение числа.
+	 * @param n    исходный массив.
+	 * @param size новый размер
+	 * @return новый массив.
 	 */
-	public void set(int v) {
-		if (v == 0) {
-			num = new byte[0];
-			neg = false;
-			return;
-		}
+	static final byte[] _size_set(byte[] n, int size) {
+		if (size == 0)
+			return null;
 		//
-		int sig;
-		if (v < 0) {
-			v = -v;
-			sig = -1;
-		} else
-			sig = 1;
+		int size0 = _size(n);
+		int dSize = size - size0;
+		if (dSize == 0)
+			return n;
 		//
-		num = ByteBuffer.allocate(Integer.BYTES).putInt(v).array();
-		//
-		_update();
-		signum(sig);
-	}
-
-	/**
-	 * Задать целое неотрицательное значение из массива байтов.
-	 * 
-	 * @param num
-	 */
-	public void set(byte[] num) {
-		this.num = Arrays.copyOf(num, num.length);
-		_update();
-		signum(1);
-	}
-
-	/**
-	 * Задать значение из строки.
-	 * 
-	 * @param txt Текстовое представление числа.
-	 */
-	public void set(String txt) {
-		set(0);
-		boolean neg = txt.indexOf('-') == 0;
-		if (neg)
-			txt = txt.substring(1);
-		//
-		LongInteger dig = new LongInteger();
-		LongInteger rad = new LongInteger();
-		rad.set(radix);
-		for (int j = 0; j < txt.length(); j++) {
-			if (j > 0)
-				mulInteger(rad);
-			dig.set(Character.digit(txt.charAt(j), 16));
-			addInteger(dig);
-		}
-		//
-		signum(neg ? -1 : 1);
-	}
-
-	/**
-	 * Добавляет текстовое представление числа.
-	 * 
-	 * @param sb Получатель представления числа
-	 * @return sb упрощение цепочечных вызовов
-	 */
-	public StringBuilder toText(StringBuilder sb) {
-		int sig = signum();
-		if (sig == 0) {
-			sb.append('0');
-			return sb;
-		}
-		//
-		LongInteger n = new LongInteger();
-		n.copy(this);
-		//
-		int sbs = sb.length();
-		while (n.signum() != 0) {
-			LongInteger r = n.div(radix, false);
-			int d = r.num.length == 0 ? 0 : r.num[0] & 0xFF;
-			sb.insert(sbs, Integer.toHexString(d));
-		}
-		// Вставка знака
-		if (sig < 0)
-			sb.insert(sbs, '-');
-		return sb;
-	}
-
-	public String toString() {
-		return toText(new StringBuilder()).toString();
-	}
-
-	// =========================================================================
-
-	/**
-	 * Сравнение.
-	 * 
-	 * @param b второе число
-	 * @return -1, 0, 1 если первое число меньше, равно или больше.
-	 */
-	public int compare(LongInteger b) {
-		int d = _bitHighest() - b._bitHighest();
-		if (d != 0)
-			return d > 0 ? 1 : -1;
-		for (int i = 0; i < num.length; i++) {
-			d = (num[i] & 0xFF) - (b.num[i] & 0xFF);
-			if (d != 0)
-				return d > 0 ? 1 : -1;
-		}
-		return 0;
-	}
-
-	/**
-	 * Умножение на степень 2 (сдвиг).
-	 * 
-	 * @param p Степень 2.
-	 */
-	public void shift(int p) {
-		if (p == 0) // Сдвиг нулевой ?
-			return;
-		int numbits = _bitHighest() + 1; // количество значащих битов до операции
-		if (numbits == 0) // Число == "0" ?
-			return;
-		//
-		if (p < 0) { // сдвиг вправо
-			_shr(-p);
-		} else { // сдвиг влево
-			int len = _bits2bytes(numbits + p);
-			if (len != num.length)
-				_capacity(len);
-			_shl(p);
-		}
-		_update();
-	}
-
-	public final void addInteger(LongInteger b) {
-		int sgb = b.signum();
-		if (sgb == 0) // второе слагаемое == 0
-			return;
-		//
-		int sga = signum();
-		if (sga == 0) { // первое слагаемое == 0
-			copy(b);
-			return;
-		}
-		//
-		if (sga == sgb) { // знаки ненулевых слагаемых равны.
-			// Возможен перенос 1 бит, количество бит на 1 больше индекса старшего бита
-			_capacity(_bits2bytes(Math.max(_bitHighest(), b._bitHighest()) + 2));
-			_add(b, 0);
-		} else { // Знаки ненулевых слагаемых разные. Фактически это вычитание.
-			_capacity(Math.max(num.length, b.num.length));
-			if (_sub(b, 0) < 0) { // "вычитаемое" оказалось больше
-				_complement();
-				neg = !neg;
-			}
-		}
-		_update();
-	}
-
-	/**
-	 * Сложение.
-	 * 
-	 * @param b Второе слагаемое.
-	 */
-	public void add(LongInteger b) {
-		addInteger(b);
-	}
-
-	public void sub(LongInteger b) {
-		negate();
-		add(b);
-		negate();
-	}
-
-	public final void mulInteger(LongInteger b) {
-		int sga = signum();
-		if (sga == 0)
-			return;
-		int sgb = b.signum();
-		if (sgb == 0)
-			signum(0);
+		if (dSize < 0)
+			return Arrays.copyOfRange(n, -dSize, size0);
 		else {
-			_mul(this, b);
-			_update();
-			signum(sga * sgb);
+			byte[] m = new byte[size];
+			System.arraycopy(n, 0, m, dSize, size0);
+			return m;
 		}
+
 	}
 
-	/**
-	 * Умножение.
-	 * 
-	 * @param b сомножитель.
-	 */
-	public void mul(LongInteger b) {
-		mulInteger(b);
-	}
-
-	/**
-	 * Деление на число с получением неполного частного и остатка.
-	 * 
-	 * <b>ВАЖНО!</b> В Java операция получения остатка деления чисел со знаком
-	 * отличается от математической. Знак остатка приравнивается к знаку делимого. В
-	 * математике остаток всегда неотрицательный. В этом методе остаток
-	 * неотрицательный.
-	 * 
-	 * @param b     Делитель.
-	 * @param round Признак необходимости округления. Остаток при этом не меняется.
-	 * @return Остаток деления.
-	 */
-	public LongInteger div(LongInteger b, boolean round) {
-		int sgb = b.signum();
-		if (sgb == 0)// Деление на 0
-			throw new Error();
-		int sga = signum();
-		if (sga == 0) // 0 при делении даёт 0
-			new LongInteger();
-		//
-		int nbit = _bitHighest() - b._bitHighest();
-		if (nbit < 0) {
-			LongInteger res = new LongInteger();
-			res.copy(this);
-			set(0);
-			return res;
-		}
-		//
-		LongInteger res = new LongInteger();
-		res.copy(this);
-		res.signum(1);
-		//
-		LongInteger div = new LongInteger();
-		div.copy(b);
-		div.signum(1);
-		div.shift(nbit);
-		//
-		num = new byte[_bits2bytes(nbit + 1)];
-		for (; nbit >= 0; nbit--) {
-			_shl(1);
-			int cmp = res.compare(div);
-			if (cmp >= 0) {
-				res.sub(div);
-				_increment(1);
-			}
-			if (nbit > 0)
-				div.shift(-1);
-		}
-		//
-		if (round) {
-			LongInteger res2 = new LongInteger();
-			res2.copy(res);
-			res2.shift(1);
-			int sign = res2.compare(div);
-			if (sign >= 0)
-				_increment(1);
-		}
-		//
-		_update();
-		signum(sga * sgb);
-		res.signum(sga);
-		return res;
-	}
-
-	/**
-	 * Деление на число (беззнаковый байт) с получением неполного частного и
-	 * остатка.
-	 * 
-	 * @param b     Делитель.
-	 * @param round Признак необходимости округления. Остаток при этом не меняется.
-	 * @return Остаток деления.
-	 */
-	public LongInteger div(byte v, boolean round) {
-		if (v == 0)
-			throw new Error(); // Деление на 0
-		//
-		if (signum() == 0) // 0 при делении даёт 0/0
-			return new LongInteger();
-		//
-		int x = 0;
-		int y = (v & 0xFF);
-		for (int i = 0; i < num.length; i++) {
-			x = (x << 8);
-			x = x | (num[i] & 0xFF);
-			num[i] = (byte) (x / y);
-			x = x % y;
-		}
-		if (round && (x >= (y / 2)))
-			_increment(1);
-		_update();
-		//
-		LongInteger r = new LongInteger(); // остаток
-		r.set(x);
-		return r;
-	}
-
-	/**
-	 * Возведение в неотрицательную степень.
-	 * 
-	 * @param p Степень.
-	 */
-	public void power(int p) {
-		if (p < 0)
-			throw new Error();
-		if (p <= 1) {
-			if (p == 0)
-				set(1);
-			return;
-		}
-		LongInteger b = new LongInteger();
-		b.copy(this);
-		for (int i = 1; i < p; i++)
-			mul(b);
+	static final byte[] _size_zero_trim(byte[] n) {
+		if (n == null)
+			return null;
+		return _size_set(n, n.length - _byte_highest(n));
 	}
 
 }

@@ -4,7 +4,6 @@ import org.junit.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.math.BigDecimal;
-import java.math.MathContext;
 
 public class LongDecimal_Test {
 	final static int NUM_ITER = 1000;
@@ -16,9 +15,25 @@ public class LongDecimal_Test {
 
 	RandomNumber rnd = new RandomNumber(100, 100);
 
+	void log_message(String[] txt, BigDecimal[] big, LongDecimal[] lon, String test) {
+		System.out.printf("test %s: ", test);
+		for (int i = 0; i < txt.length; i++)
+			System.out.printf("  %s", txt[i]);
+		System.out.println();
+
+		System.out.printf("  %s: ", "big ");
+		for (int i = 0; i < big.length; i++)
+			System.out.printf("  %s", big[i].toString());
+		System.out.println();
+
+		System.out.printf("  %s: ", "long");
+		for (int i = 0; i < big.length; i++)
+			System.out.printf("  %s", lon[i].toString());
+		System.out.println();
+	}
+
 	boolean check_set_text(String txta) {
-		LongDecimal a = new LongDecimal();
-		a.set(txta);
+		LongDecimal a = new LongDecimal(txta);
 		return (txta.equals(a.toString()));
 	}
 
@@ -35,10 +50,8 @@ public class LongDecimal_Test {
 	}
 
 	boolean check_equals(String txta) {
-		LongDecimal a = new LongDecimal();
-		LongDecimal b = new LongDecimal();
-		a.set(txta);
-		b.set(txta);
+		LongDecimal a = new LongDecimal(txta);
+		LongDecimal b = new LongDecimal(txta);
 		return (a.equals(b));
 	}
 
@@ -58,8 +71,8 @@ public class LongDecimal_Test {
 		if (txta.length() > 9)
 			txta = txta.substring(0, 9);
 		int val = Integer.parseInt(txta);
-		LongDecimal a = new LongDecimal();
-		a.set(val);
+		LongDecimal a = new LongDecimal(0);
+		a.set_decimal(val);
 		return (val == Integer.parseInt(a.toString()));
 	}
 
@@ -76,10 +89,8 @@ public class LongDecimal_Test {
 	}
 
 	boolean check_copy(String txta) {
-		LongDecimal a = new LongDecimal();
-		LongDecimal b = new LongDecimal();
-		a.set(txta);
-		b.copy(a);
+		LongDecimal a = new LongDecimal(txta);
+		LongDecimal b = a.copy_decimal();
 		return (a.equals(b));
 	}
 
@@ -97,33 +108,18 @@ public class LongDecimal_Test {
 
 	boolean check_add(String txta, String txtb) {
 		BigDecimal biga = new BigDecimal(txta);
-		BigDecimal bigb = new BigDecimal(txtb);
-		LongDecimal a = new LongDecimal();
-		LongDecimal b = new LongDecimal();
-		a.set(txta);
-		b.set(txtb);
+		BigDecimal bigb = (new BigDecimal(txtb)).setScale(biga.scale(), BigDecimal.ROUND_HALF_UP);
+		LongDecimal a = new LongDecimal(txta);
+		LongDecimal b = new LongDecimal(txtb);
 		//
-//		MathContext mc = new MathContext(a.fraction());
-		int f =a.fraction();
 		biga = biga.add(bigb);
-		biga = biga.setScale(f,BigDecimal. ROUND_HALF_UP);
 		a.add(b);
 		//
-		String txt_big = biga.toString();
-		String txt_lon = a.toString();
-
-//		if (!txt_big.equals(txt_lon)) {
-		{
-			System.out.printf(" %s + %s = \n", txta, txtb);
-			System.out.printf(" %s\n %s\n\n", txt_big, txt_lon);
-		}
-
-		return biga.toString().equals(a.toString());
+		return a.equals_decimal(biga);
 	}
 
 	@Test
 	public void test_add() {
-		assertTrue(check_add("1.1", "-1.10"));
 		// fixed numbers
 		for (String s0 : fix)
 			for (String s1 : fix)
@@ -133,6 +129,86 @@ public class LongDecimal_Test {
 			String txta = rnd.decimal_str();
 			String txtb = rnd.decimal_str();
 			assertTrue(check_add(txta, txtb));
+		}
+	}
+
+	boolean check_sub(String txta, String txtb) {
+		BigDecimal biga = new BigDecimal(txta);
+		BigDecimal bigb = (new BigDecimal(txtb)).setScale(biga.scale(), BigDecimal.ROUND_HALF_UP);
+		LongDecimal a = new LongDecimal(txta);
+		LongDecimal b = new LongDecimal(txtb);
+		//
+		biga = biga.subtract(bigb);
+		a.sub(b);
+		//
+		return a.equals_decimal(biga);
+	}
+
+	@Test
+	public void test_sub() {
+		// fixed numbers
+		for (String s0 : fix)
+			for (String s1 : fix)
+				assertTrue(check_sub(s0, s1));
+		// random digits, numbers
+		for (int i = 0; i < NUM_ITER; i++) {
+			String txta = rnd.decimal_str();
+			String txtb = rnd.decimal_str();
+			assertTrue(check_sub(txta, txtb));
+		}
+	}
+
+	boolean check_mul(String txta, String txtb) {
+		BigDecimal biga = new BigDecimal(txta);
+		BigDecimal bigb = new BigDecimal(txtb);
+		LongDecimal a = new LongDecimal(txta);
+		LongDecimal b = new LongDecimal(txtb);
+		//
+		BigDecimal bigc = biga.multiply(bigb).setScale(biga.scale(), BigDecimal.ROUND_HALF_UP);
+		a.mul(b);
+		//
+		return a.equals_decimal(bigc);
+	}
+
+	@Test
+	public void test_mul() {
+		// fixed numbers
+		for (String s0 : fix)
+			for (String s1 : fix)
+				assertTrue(check_mul(s0, s1));
+		// random digits, numbers
+		for (int i = 0; i < NUM_ITER; i++) {
+			String txta = rnd.decimal_str();
+			String txtb = rnd.decimal_str();
+			assertTrue(check_mul(txta, txtb));
+		}
+	}
+
+	boolean check_div(String txta, String txtb) {
+		BigDecimal biga = new BigDecimal(txta);
+		BigDecimal bigb = new BigDecimal(txtb);
+		LongDecimal a = new LongDecimal(txta);
+		LongDecimal b = new LongDecimal(txtb);
+		if (b.signum() == 0)
+			return true;
+		//
+		BigDecimal bigc = biga.divide(bigb, biga.scale(), BigDecimal.ROUND_HALF_UP);
+		a.div(b, true);
+		//
+		return a.equals_decimal(bigc);
+	}
+
+	@Test
+	public void test_div() {
+		// fixed numbers
+		for (String s0 : fix)
+			for (String s1 : fix)
+				assertTrue(check_div(s0, s1));
+		// random digits, numbers
+		for (int i = 0; i < NUM_ITER; i++) {
+			String txta = rnd.decimal_str();
+			String txtb = rnd.decimal_str();
+			assertTrue(check_div(txta, txtb));
 		}
 	}
 
