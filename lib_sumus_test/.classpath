@@ -4,5 +4,6 @@
 	<classpathentry kind="src" path="src"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.junit.JUNIT_CONTAINER/5"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/lib_sumus"/>
+	<classpathentry kind="var" path="LIB3/org.apache.commons/commons-configuration2-2.2.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>
