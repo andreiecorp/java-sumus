@@ -16,9 +16,9 @@ public class A_Btx {
 
 	public static void main(String[] args) {
 		Sys.log_time(">> START >>\n");
-		String fname = args.length >= 1 ? args[0] : "config.ini";
+		String fname_config = args.length >= 1 ? args[0] : "config.ini";
 		try {
-			Configuration config = (new Configurations()).properties(new File(fname));
+			Configuration config = (new Configurations()).properties(new File(fname_config));
 			String action = config.getString(parname_action, "");
 			//
 			Btx.setup(config);

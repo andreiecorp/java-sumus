@@ -39,6 +39,10 @@ public class LongDecimal extends LongInteger {
 		set_integer(txt);
 	}
 
+	public static final LongDecimal create_decimal(String txt) {
+		return new LongDecimal(txt);
+	}
+
 	/**
 	 * Приведение числа к точности базового числа. Если число уже требуемой
 	 * точности, то возвращается это же число без создания нового экземпляра. Если
