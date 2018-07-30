@@ -58,7 +58,7 @@ public class RandomNumber {
 	}
 
 	static void load_res(BigInteger a) {
-		fout.printf("%s\n\n", a.toString());
+		fout.printf("%s\n\n", a.toString());		
 	}
 
 	static void load_res(BigDecimal a) {
@@ -84,13 +84,13 @@ public class RandomNumber {
 			fout.printf("%s\n\n", "NA");
 			return;
 		}
-		a = a.multiply(BigInteger.TWO);
+		a = a.shiftLeft(1);
 		a = a.divide(b);
 		if (a.signum() >= 0)
 			a = a.add(BigInteger.ONE);
 		else
 			a = a.subtract(BigInteger.ONE);
-		a = a.divide(BigInteger.TWO);
+		a = a.shiftRight(1);
 		load_res(a);
 	}
 
