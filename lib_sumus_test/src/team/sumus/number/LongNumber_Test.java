@@ -1,15 +1,17 @@
-package team.sumus.Number;
+package team.sumus.number;
 
 import org.junit.*;
 
 import team.sumus.Log;
+import team.sumus.number.LongDecimal;
+import team.sumus.number.LongInteger;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
 
-public class LongNumber_Test {
+public final class LongNumber_Test {
 
 	boolean log(String[] arg, String res, String cmp) {
 		boolean ok = res.equals(cmp);

@@ -1,4 +1,4 @@
-package team.sumus.Number;
+package team.sumus.number;
 
 import java.io.BufferedWriter;
 import java.io.File;
