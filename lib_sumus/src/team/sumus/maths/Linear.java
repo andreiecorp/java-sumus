@@ -1,4 +1,4 @@
-package team.sumus.linear_algebra;
+package team.sumus.maths;
 
 import java.util.Arrays;
 
@@ -27,7 +27,7 @@ public final class Linear {
 	 * @param b вектор
 	 * @return максимальный модуль разности
 	 */
-	public static double difference(double[] a, double[] b) {
+	public static double vect_difference(double[] a, double[] b) {
 		int cols = a.length;
 		// if (cols != b.length) throw new Error();
 		//
@@ -40,16 +40,27 @@ public final class Linear {
 	}
 
 	/**
-	 * Умножение на вектор
+	 * Произведение Адамара (для векторов)
+	 * 
+	 * @param a вектор
+	 * @param b вектор
+	 * @param b результат, может быть одним из аргументов
+	 */
+	public static void vect_hadamard_product(double[] a, double[] b, double[] c) {
+		int cols = a.length;
+		for (int col = 0; col < cols; col++)
+			c[col] = a[col] * b[col];
+	}
+
+	/**
+	 * Скалярное произведение (для векторов)
 	 * 
 	 * @param a вектор
 	 * @param b вектор
 	 * @return сумма произведений элементов векторов.
 	 */
-	public static double multiply(double[] a, double[] b) {
+	public static double vect_dot_product(double[] a, double[] b) {
 		int cols = a.length;
-		// if (cols != b.length) throw new Error();
-		//
 		double acc = 0;
 		for (int col = 0; col < cols; col++)
 			acc += a[col] * b[col];
@@ -80,18 +91,19 @@ public final class Linear {
 		return n;
 	}
 
+	// ? Cross Product
+
 	/**
-	 * Умножение на вектор
+	 * Построчное скалярное произведение матрицы на вектор
 	 * 
 	 * @param m
 	 * @param a входной вектор-строка
 	 * @param b результирующий вектор-столбец.
 	 */
-
 	public static void multiply(double[][] m, double[] a, double[] b) {
 		int rows = m.length;
 		for (int row = 0; row < rows; row++)
-			b[row] = multiply(m[row], a);
+			b[row] = vect_dot_product(m[row], a);
 	}
 
 	// =========================================================================

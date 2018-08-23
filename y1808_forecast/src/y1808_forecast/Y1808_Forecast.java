@@ -8,7 +8,7 @@ import org.apache.commons.configuration2.Configuration;
 import org.apache.commons.configuration2.builder.fluent.Configurations;
 
 import team.sumus.Log;
-import team.sumus.linear_algebra.Linear;
+import team.sumus.maths.Linear;
 
 public class Y1808_Forecast {
 
@@ -165,7 +165,7 @@ public class Y1808_Forecast {
 						for (int j = 0; j < dim; j++)
 							quo[j][i] = (a[j] = round(a[j]));
 
-						seqForecast[i] = round(Linear.multiply(a, b));
+						seqForecast[i] = round(Linear.vect_dot_product(a, b));
 						seqForecastDiff[i] = round(seqForecast[i] - x[i]);
 						//
 					}

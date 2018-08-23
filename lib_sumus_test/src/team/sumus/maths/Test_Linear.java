@@ -1,14 +1,11 @@
-package team.sumus.linear_algebra;
+package team.sumus.maths;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.util.Random;
-
 import org.junit.Test;
-
 import team.sumus.Log;
 
-public final class Decide_Test {
+public final class Test_Linear {
 
 	Random rand = new Random(42);
 
@@ -38,11 +35,12 @@ public final class Decide_Test {
 			//
 			Linear.decide_GaussianElimination(m, b);
 			//
-			double diff = Linear.difference(a, b);
+			double diff = Linear.vect_difference(a, b);
 			assertTrue(diff < 1e-12);
 		}
 		Log.message(" ok\n");
 
 		Log.message_time("<< FINIS <<\n");
 	}
+	
 }

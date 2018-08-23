@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.BufferedReader;
 import java.io.FileReader;
 
-public final class LongNumber_Test {
+public final class Test_LongNumber {
 
 	boolean log(String[] arg, String res, String cmp) {
 		boolean ok = res.equals(cmp);
