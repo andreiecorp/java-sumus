@@ -21,40 +21,40 @@ public class Test_Poly {
 		Log.message_time(">> START >>\n");
 
 		Log.message_time("[%s] ...", "OrdinaryLeastSquares, flat weights");
-		for (int iter = 0; iter < 1000; iter++) {
+		for (int iter = 0; iter < 100; iter++) {
 			// Создадим случайный полином, затем попытаемся аппроксимировать его
-			int grad = 2 + rand.nextInt(4); // степень полинома 1..5
-			int points = grad + rand.nextInt(10); // количество точек не меньше степени полинома
-			double scaleArg = 1.0 / points;
+			int N = 3 + rand.nextInt(2); // степень полинома 1..5
+			int T = N + rand.nextInt(100); // количество точек не меньше степени полинома
+			double scaleArg = 1.0 / T;
 
 			// заготовка исходных данных
 
 			// заготовка весовой функции
-			double[] funcW = Linear.vector(points);
-			Arrays.fill(funcW, 1.0);
+			double[] w = Linear.vector(T);
+			Arrays.fill(w, 1.0);
 			// заготовка полинома
-			double[] polyY = Linear.vector(grad);
-			for (int i = 0; i < grad; i++)
-				polyY[i] = rnd();
+			double[] b = Linear.vector(N);
+			for (int n = 0; n < N; n++)
+				b[n] = rnd();
 			// заготовка реализации
-			double[] funcY = Linear.vector(points);
-			for (int t = 0; t < points; t++)
-				funcY[t] = Poly.poly(polyY, scaleArg * (points - t));
-			
+			double[] y = Linear.vector(T);
+			for (int t = 0; t < T; t++)
+				y[t] = Poly.poly(b, scaleArg * (t + 1)) + 0.01 * rnd();
+
 			// аппроксимация
-			double[] polyX = Linear.vector(grad);
-			Poly.decide_OrdinaryLeastSquares(polyX, points-1, funcW, funcY);
-			
+			double[] a = Linear.vector(N);
+			Poly.decide_OrdinaryLeastSquares(a, w, y);
+
 			// проверка результата
-			
+
 			// реализация аппроксимации
-			double[] funcX = Linear.vector(points);
-			for (int t = 0; t < points; t++)
-				funcX[t] = Poly.poly(polyX, scaleArg * (points - t));
-			
+			double[] p = Linear.vector(T);
+			for (int t = 0; t < T; t++)
+				p[t] = Poly.poly(a, scaleArg * (t + 1));
+
 			// сравнение
-			double diff = Linear.vect_difference(funcY, funcX);
-			assertTrue(diff < 1e-5);
+			double diff = Linear.vect_difference(y, p);
+			assertTrue(diff < 0.02 + 1e-5);
 		}
 		Log.message(" ok\n");
 
