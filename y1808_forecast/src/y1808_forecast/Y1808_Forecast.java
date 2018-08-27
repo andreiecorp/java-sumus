@@ -41,7 +41,7 @@ public class Y1808_Forecast {
 		String fnameConfig = args.length >= 1 ? args[0] : "config.ini";
 
 		try {
-			new Algo_1((new Configurations()).properties(new File(fnameConfig)));
+			new Algo((new Configurations()).properties(new File(fnameConfig)));
 			
 		} catch (Exception e) {
 			Log.error(e, null);
