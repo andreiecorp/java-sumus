@@ -40,6 +40,45 @@ public final class Linear {
 	}
 
 	/**
+	 * Добавление к каждому элементу вектора скаляра
+	 * 
+	 * @param a вектор-источник
+	 * @param b добавляемый скаляр
+	 * @param c вектор-получатель, может совпадать с источником
+	 */
+	public static void vect_add_scalar(double[] a, double b, double[] c) {
+		int N = a.length;
+		for (int n = 0; n < N; n++)
+			c[n] = a[n] + b;
+	}
+
+	/**
+	 * Умножение каждого элемента вектора на скаляр
+	 * 
+	 * @param a вектор-источник
+	 * @param b скаляр-множитель
+	 * @param c вектор-получатель, может совпадать с источником
+	 */
+	public static void vect_mult_scalar(double[] a, double b, double[] c) {
+		int N = a.length;
+		for (int n = 0; n < N; n++)
+			c[n] = a[n] * b;
+	}
+
+	/**
+	 * Сумма диапазона элементов вектора
+	 * 
+	 * @param a вектор-источник
+	 * @return Сумма
+	 */
+	public static double vect_summa(double[] a) {
+		double r = 0;
+		for (double d : a)
+			r += d;
+		return r;
+	}
+
+	/**
 	 * Произведение Адамара (для векторов)
 	 * 
 	 * @param a вектор
@@ -109,6 +148,11 @@ public final class Linear {
 	// =========================================================================
 	// РЕШЕНИЯ
 
+	/**
+	 * Решение системы линейных уравнений медодом "Гаусса". <b>Значения параметров будут изменены!</b>
+	 * @param m матрица коэффициентов неизвестных
+	 * @param c вектор свободных членов/вектор решения
+	 */
 	public static void decide_GaussianElimination(double[][] m, double[] c) {
 		double[] ms, mi;
 		double cs, ci, mss, mis;
