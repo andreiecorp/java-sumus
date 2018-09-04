@@ -154,19 +154,18 @@ public class Algo {
 		int w_form = config.getInt("w_form", 0);
 		switch (w_form) {
 		case 0:
-			Arrays.fill(w, 1);
+			Arrays.fill(w, 1.0);
 			break;
 		case 1:
 			for (int i = 0; i < N; i++)
-				w[i] = N - i;
+				w[i] = ((double) N - i) / N;
 			break;
 		default:
 			return;
 		}
-		Linear.vect_normalize(w, w);
+		// Linear.vect_normalize(w, w);
 
 		//
-//		double[][] a = Linear.matrix(X, P);
 		// решение
 		// реализация аппроксимации
 		double[] y = Linear.vector(X);
@@ -180,13 +179,13 @@ public class Algo {
 				for (int i = 0; i < P; i++) {
 					sum = 0;
 					for (int j = 0; j < N; j++)
-						sum += x[n - 1 - k - j] * x[n - 1 - i - j];
+						sum += x[n - 1 - k - j] * x[n - 1 - i - j] * w[j];
 					m[k][i] = sum;
 				}
 				//
 				sum = 0;
 				for (int j = 0; j < N; j++)
-					sum += x[n - j] * x[n - 1 - k - j];
+					sum += x[n - j] * x[n - 1 - k - j] * w[j];
 				c[k] = sum;
 			}
 			// теперь решим систему

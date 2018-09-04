@@ -161,44 +161,23 @@ public final class Linear {
 
 	/**
 	 * Решение системы линейных уравнений медодом "Гаусса". <b>Значения параметров
-	 * будут изменены!</b>
+	 * будут изменены!</b> Исключение переменных происходит последовательно от
+	 * последней строки к первой.
 	 * 
 	 * @param m матрица коэффициентов неизвестных
 	 * @param c вектор свободных членов/вектор решения
 	 */
 	public static void decide_GaussianElimination(double[][] m, double[] c) {
-		double[] ms, mi;
-		double cs, ci, mss, mis;
 		int dim = c.length;
 		// Преобразование входных данных
 		for (int stg = dim - 1; stg > 0; stg--) {
-			// поиск строки, подходящей для "исключения"
-			int row = 0; // номер найденной строки
-			double max = 0; // значение в найденной строке
-			for (int i = 0; i <= stg; i++) {
-				mis = Math.abs(m[i][stg]);
-				if (max >= mis)
-					continue;
-				row = i;
-				max = mis;
-			}
-			// "перемещение" строки в конец этапа.
-			if (row != stg) {
-				ms = m[stg];
-				m[stg] = m[row];
-				m[row] = ms;
-				//
-				cs = c[stg];
-				c[stg] = c[row];
-				c[row] = cs;
-			}
 			// "вычитание" строки из остатка матрицы
-			ms = m[stg]; // вычитаемый вектор
-			mss = ms[stg]; // вычитаемый коэффициент
-			cs = c[stg]; // вычитаемый "свободный" элемент
+			double[] ms = m[stg]; // вычитаемый вектор
+			double mss = ms[stg]; // вычитаемый коэффициент
+			double cs = c[stg]; // вычитаемый "свободный" элемент
 			for (int i = 0; i < stg; i++) {
-				mi = m[i]; // оперативная строка
-				mis = mi[stg]; // оперативный коэффициент
+				double[] mi = m[i]; // оперативная строка
+				double mis = mi[stg]; // оперативный коэффициент
 				//
 				for (int j = 0; j < stg; j++)
 					mi[j] = mi[j] * mss - ms[j] * mis;
@@ -208,8 +187,8 @@ public final class Linear {
 		}
 		// Вычисление результата
 		for (int i = 0; i < dim; i++) {
-			mi = m[i];
-			ci = c[i];
+			double[] mi = m[i];
+			double ci = c[i];
 			for (int j = 0; j < i; j++)
 				ci -= c[j] * mi[j];
 			c[i] = ci / mi[i];

@@ -36,7 +36,7 @@ public final class Test_Linear {
 			Linear.decide_GaussianElimination(m, b);
 			//
 			double diff = Linear.vect_difference(a, b);
-			assertTrue(diff < 1e-12);
+			assertTrue(diff < 1e-10);
 		}
 		Log.message(" ok\n");
 
