@@ -62,6 +62,9 @@ public class Algo {
 		case 2:
 			exec_2();
 			break;
+		case 3:
+			exec_3();
+			break;
 		default:
 			break;
 		}
@@ -149,22 +152,6 @@ public class Algo {
 	public void exec_2() throws IOException {
 		final int O2 = P + N - 1;
 
-		// формируем функцию взвешивания
-		double[] w = Linear.vector(N);
-		int w_form = config.getInt("w_form", 0);
-		switch (w_form) {
-		case 0:
-			Arrays.fill(w, 1.0);
-			break;
-		case 1:
-			for (int i = 0; i < N; i++)
-				w[i] = ((double) N - i) / N;
-			break;
-		default:
-			return;
-		}
-		// Linear.vect_normalize(w, w);
-
 		//
 		// решение
 		// реализация аппроксимации
@@ -179,13 +166,13 @@ public class Algo {
 				for (int i = 0; i < P; i++) {
 					sum = 0;
 					for (int j = 0; j < N; j++)
-						sum += x[n - 1 - k - j] * x[n - 1 - i - j] * w[j];
+						sum += x[n - 1 - k - j] * x[n - 1 - i - j];
 					m[k][i] = sum;
 				}
 				//
 				sum = 0;
 				for (int j = 0; j < N; j++)
-					sum += x[n - j] * x[n - 1 - k - j] * w[j];
+					sum += x[n - j] * x[n - 1 - k - j];
 				c[k] = sum;
 			}
 			// теперь решим систему
@@ -208,6 +195,92 @@ public class Algo {
 		vector_out(fout, "x", x);
 		vector_out(fout, String.format("y, N=%d, P=%d", N, P), y);
 
+		fout.close();
+	}
+
+	public void exec_3() throws IOException {
+		final int O2 = P + N - 1;
+
+		//
+		// решение
+		double[][] a = Linear.matrix(P, X);
+		// реализация аппроксимации
+		double[] y = Linear.vector(X);
+		for (int n = O2; n < X; n++) {
+			//
+			double[][] m = Linear.matrix(P, P);
+			double[] c = Linear.vector(P);
+			//
+			double sum;
+			{ //// k = 0
+				{ //// i = 0
+					m[0][0] = N;
+				}
+				for (int i = 1; i < P; i++) {
+					// i > 0
+					sum = 0;
+					for (int j = 0; j < N; j++)
+						sum += x[n - i - j];
+					m[0][i] = sum;
+				}
+
+				{
+					sum = 0;
+					for (int j = 0; j < N; j++)
+						sum += x[n - j];
+					c[0] = sum;
+				}
+			}
+
+			for (int k = 1; k < P; k++) {
+				// k > 0
+				{ // i = 0
+					sum = 0;
+					for (int j = 0; j < N; j++)
+						sum += x[n - k - j];
+					m[k][0] = sum;
+				}
+				for (int i = 1; i < P; i++) {
+					sum = 0;
+					for (int j = 0; j < N; j++)
+						sum += x[n - k - j] * x[n - i - j];
+					m[k][i] = sum;
+				}
+				//
+				sum = 0;
+				for (int j = 0; j < N; j++)
+					sum += x[n - j] * x[n - k - j];
+				c[k] = sum;
+			}
+			// теперь решим систему
+			Linear.decide_GaussianElimination(m, c);
+
+			for (int k = 0; k < P; k++)
+				a[k][n] = c[k];
+
+			// теперь сделаем прогноз
+			sum = c[0];
+			for (int i = 1; i < P; i++)
+				sum += c[i] * x[n - i];
+			y[n] = sum;
+		}
+
+		//////////////////////////////////
+		PrintWriter fout = new PrintWriter(new BufferedWriter(new FileWriter(foutName)));
+		fout.printf("%s\n\n", "Least Squares autoregression");
+
+		fout.printf("%s" + delim, "n");
+		for (int j = 0; j < X; j++)
+			fout.printf("%d" + delim, j);
+		
+		fout.println();
+		vector_out(fout, "x", x);
+		vector_out(fout, String.format("y, N=%d, P=%d", N, P), y);
+		
+		fout.println();
+		for (int k = 0; k < P; k++)
+			vector_out(fout, String.format("a[%d]", k), a[k]);
+		
 		fout.close();
 	}
 
