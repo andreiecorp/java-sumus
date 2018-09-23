@@ -7,11 +7,11 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import org.apache.commons.configuration2.Configuration;
 
+import team.sumus.Log;
 import team.sumus.maths.Linear;
 
 public class Algo {
@@ -21,6 +21,11 @@ public class Algo {
 
 	final int P;
 	final int N;
+	final int Xq;
+	final int Mq;
+	final int Xd;
+	final int Dx;
+	final double Dq;
 
 	String finpName; // имя входного файла
 	String foutName;
@@ -35,6 +40,11 @@ public class Algo {
 
 		P = config.getInt("P", 3);
 		N = config.getInt("N", 20);
+		Xq = config.getInt("Xq", -1); // "-1" означает режим непрерывного получения коэффициентов
+		Mq = config.getInt("Mq", 1);
+		Xd = config.getInt("Xd", -1); // "-1" означает отсутствие искажения
+		Dx = config.getInt("Dx", 10);
+		Dq = config.getDouble("Dq", 1.0);
 
 		finpName = config.getString("finp", "finp.txt");
 		foutName = config.getString("fout", "fout.txt");
@@ -55,6 +65,12 @@ public class Algo {
 		for (int n = 0; n < X; n++)
 			x[n] = list.get(n);
 
+		// Введение искажения
+		if (Xd >= 0) {
+			for (int n = 0; n < Dx; n++)
+				x[Xd + n] *= Dq;
+		}
+
 		switch (algo) {
 		case 1:
 			exec_1();
@@ -62,9 +78,7 @@ public class Algo {
 		case 2:
 			exec_2();
 			break;
-		case 3:
-			exec_3();
-			break;
+		// case 3: exec_3(); break;
 		default:
 			break;
 		}
@@ -149,38 +163,68 @@ public class Algo {
 		fout.close();
 	}
 
-	public void exec_2() throws IOException {
-		final int O2 = P + N - 1;
+	/**
+	 * Нахождение коэффициентов AR без свободного члена a[0] методом OLS
+	 * 
+	 * @param x базовая последовательность
+	 * @param n предел сбора информации, точка следующая за последней
+	 * @param N количество точек
+	 * @param a результат - набор коэффициентов AR (без свободного члена)
+	 */
+	static void solve_ar_quots__a1(double[] x, int n, int N, double[] a) {
+		final int P = a.length;
+		double[][] m = Linear.matrix(P, P);
+
+		double sum;
+		for (int k = 0; k < P; k++) {
+			for (int i = 0; i < P; i++) {
+				sum = 0;
+				for (int j = 0; j < N; j++)
+					sum += x[n - 1 - k - j] * x[n - 1 - i - j];
+				m[k][i] = sum;
+			}
+			//
+			sum = 0;
+			for (int j = 0; j < N; j++)
+				sum += x[n - j] * x[n - 1 - k - j];
+			a[k] = sum;
+		}
+		Linear.decide_GaussianElimination(m, a);
+	}
+
+	void exec_2() throws IOException {
+		final int O2;
+		double[] a = Linear.vector(P);
+		if (Xq >= 0) { // режим разового получения коэффициентов
+			O2 = (P - 1) + (N * Mq + Xq);
+			//
+			// получим эти коэффициенты
+			double[] b = Linear.vector(P);
+			for (int s = 0; s < Mq; s++) {
+				int On = Xq + N * s + (1 + P - 1 + N - 1);
+				solve_ar_quots__a1(x, On, N, b);
+				Linear.vect_add(a, b, a);
+			}
+			// Усредним
+			Linear.vect_mult_scalar(a, 1.0 / Mq, a);
+			//
+		} else { // режим непрерывного получения коэффициентов
+			O2 = (P - 1) + N;
+		}
 
 		//
 		// решение
 		// реализация аппроксимации
 		double[] y = Linear.vector(X);
+
 		for (int n = O2; n < X; n++) {
-			//
-			double[][] m = Linear.matrix(P, P);
-			double[] c = Linear.vector(P);
-			//
 			double sum;
-			for (int k = 0; k < P; k++) {
-				for (int i = 0; i < P; i++) {
-					sum = 0;
-					for (int j = 0; j < N; j++)
-						sum += x[n - 1 - k - j] * x[n - 1 - i - j];
-					m[k][i] = sum;
-				}
-				//
-				sum = 0;
-				for (int j = 0; j < N; j++)
-					sum += x[n - j] * x[n - 1 - k - j];
-				c[k] = sum;
-			}
-			// теперь решим систему
-			Linear.decide_GaussianElimination(m, c);
+			if (Xq < 0) // режим непрерывного получения коэффициентов
+				solve_ar_quots__a1(x, n, N, a);
 			// теперь сделаем прогноз
 			sum = 0;
 			for (int i = 0; i < P; i++)
-				sum += c[i] * x[n - i - 1];
+				sum += a[i] * x[n - i - 1];
 			y[n] = sum;
 		}
 
@@ -272,15 +316,15 @@ public class Algo {
 		fout.printf("%s" + delim, "n");
 		for (int j = 0; j < X; j++)
 			fout.printf("%d" + delim, j);
-		
+
 		fout.println();
 		vector_out(fout, "x", x);
 		vector_out(fout, String.format("y, N=%d, P=%d", N, P), y);
-		
+
 		fout.println();
 		for (int k = 0; k < P; k++)
 			vector_out(fout, String.format("a[%d]", k), a[k]);
-		
+
 		fout.close();
 	}
 

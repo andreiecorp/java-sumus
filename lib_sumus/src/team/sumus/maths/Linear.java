@@ -53,6 +53,19 @@ public final class Linear {
 	}
 
 	/**
+	 * Сложение векторов
+	 * 
+	 * @param a вектор-источник
+	 * @param b добавляемый вектор
+	 * @param c вектор-получатель, может совпадать с источником
+	 */
+	public static void vect_add(double[] a, double[] b, double[] c) {
+		int N = a.length;
+		for (int n = 0; n < N; n++)
+			c[n] = a[n] + b[n];
+	}
+
+	/**
 	 * Умножение каждого элемента вектора на скаляр
 	 * 
 	 * @param a вектор-источник
