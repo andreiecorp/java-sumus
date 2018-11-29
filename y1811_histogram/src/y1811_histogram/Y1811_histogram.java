@@ -21,7 +21,7 @@ public class Y1811_histogram {
 	final static String pn_file_src = "file_src";
 	final static String pn_file_dst = "file_dst";
 	final static String pn_src_format = "src_format";
-	final static String pv_BIN_LONG = "BIN_LONG_";
+	final static String pv_BIN_LONG = "BIN_LONG";
 
 	final static String pn_min = "min";
 	final static String pn_max = "max";

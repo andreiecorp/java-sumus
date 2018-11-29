@@ -77,6 +77,9 @@ public class Y1811_btc_collect_block_fee {
 		//
 		Log.setup(new PrintStream(full_name(fn_log)));
 		//
+		int cntrBtcBlocks = 0;
+		long maxFee = 0;
+
 		FileExt file_src = null;
 		FileExt file_dst = null;
 		try {
@@ -84,7 +87,6 @@ public class Y1811_btc_collect_block_fee {
 			file_dst = new FileExt(full_name(config.getString(pn_file_dst)));
 			//
 
-			int cntrBtcBlocks = 0;
 			// LEVEL: FILE =========================================================
 			for (int countBtcFiles = 0; countBtcFiles < number_of_src_files; countBtcFiles++) {
 				Log.message("file [%d] ================================\n", countBtcFiles);
@@ -97,7 +99,7 @@ public class Y1811_btc_collect_block_fee {
 				int limtBlock;
 
 				for (; btcData.bb.position() < dataLength; btcData.bb.position(limtBlock), cntrBtcBlocks++) {
-					
+
 					// mark [START .. STOP] block
 					if (btcData.bb.getInt() != BTC_MAG_MAIN)
 						Log.error(null, "**BLK** [%s] file=%d, blk=%d\n", "MAGIC value failed", countBtcFiles,
@@ -108,6 +110,10 @@ public class Y1811_btc_collect_block_fee {
 
 					pro.pos(positionBlock);
 					long reward = get_block_reward(cntrBtcBlocks);
+
+					btcData.skip(BTC_BLOCK_HEADER_BYTES);
+
+					int txCount = btcData.bb_getVarInt();
 
 					// LEVEL: TRANSACTION [0] ==========================================
 
@@ -145,6 +151,14 @@ public class Y1811_btc_collect_block_fee {
 						btcData.skip_script(); // script
 					} // SECTION [OUT] -----------------------------------------
 
+					long fee = outValue - reward;
+					if (fee < 0)
+						fee = 0;
+					if (maxFee < fee)
+						maxFee = fee;
+
+					file_dst.writeLong(fee);
+
 					// ...
 					btcData.bb.position(limtBlock);
 				}
@@ -155,6 +169,8 @@ public class Y1811_btc_collect_block_fee {
 				file_src.close();
 			if (file_dst != null)
 				file_dst.close();
+			Log.message("Processed [%d] blocks\n", cntrBtcBlocks);
+			Log.message("Max Fee = %d\n", maxFee);
 		}
 		//
 		Log.setup(null);
