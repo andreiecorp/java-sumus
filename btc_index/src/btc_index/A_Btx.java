@@ -23,15 +23,24 @@ public class A_Btx {
 			//
 			Btx.setup(config);
 			//
-			if (action.equalsIgnoreCase(action_build))
+			switch (action.toLowerCase()) {
+			case action_build:
 				BtxBase.build(config);
-			else if (action.equalsIgnoreCase(action_collect_phi))
+				break;
+
+			case action_collect_phi:
 				Btx.collect_phi(config);
-			else if (action.equalsIgnoreCase(action_histogram))
+				break;
+
+			case action_histogram:
 				Btx.histogram(config);
-			else
+				break;
+
+			default:
 				Sys.log("no action selected. available actions:\n  action = %s\n  action = %s\n  action = %s\n",
 						action_build, action_collect_phi, action_histogram);
+			}
+
 		} catch (Exception e) {
 			Sys.log_fail(e, null);
 		}

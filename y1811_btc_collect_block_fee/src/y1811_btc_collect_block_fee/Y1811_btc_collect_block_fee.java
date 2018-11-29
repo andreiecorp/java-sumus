@@ -1,0 +1,163 @@
+package y1811_btc_collect_block_fee;
+
+import java.io.File;
+import java.io.PrintStream;
+import java.nio.file.Paths;
+import java.util.Arrays;
+
+import org.apache.commons.configuration2.Configuration;
+import org.apache.commons.configuration2.builder.fluent.Configurations;
+
+import team.sumus.FileExt;
+import team.sumus.Log;
+import team.sumus.Progress;
+
+public class Y1811_btc_collect_block_fee {
+
+	// =========================================================================
+	final static String fn_config = "config.ini";
+	final static String fn_log = "y1811_btc_collect_block_fee.log";
+
+	final static String pn_directory = "directory";
+	final static String pn_directory_src = "directory_src";
+	final static String pn_file_dst = "file_dst";
+
+	final static String pn_number_of_src_files = "number_of_src_files";
+
+	public static void main(String[] args) {
+		Log.message_time(">> START >>\n");
+		String fnameConfig = args.length >= 1 ? args[0] : fn_config;
+		try {
+			Configuration config = (new Configurations()).properties(new File(fnameConfig));
+			collect(config);
+		} catch (Exception e) {
+			Log.error(e, null);
+		}
+		Log.message_time("<< FINIS <<\n");
+	}
+
+	// =========================================================================
+	public final static long VALUE_QUOT = 100 * 1000 * 1000;
+	public final static long REWARD_INITIAL = 50 * VALUE_QUOT;
+	public final static int CHANGE_REWARD_BLOCK_COUNT = 210 * 1000;
+	//
+	public final static int BTC_MAG_MAIN = 0xD9B4BEF9;
+	public final static int BTC_BLOCK_HEADER_BYTES = 80;
+
+	public final static int HASH_BYTES = 32;
+
+	public final static int MAG_VERSION = 0x18050000;
+	public final static int MAG_TX_INDEX = MAG_VERSION + 1;
+	public final static int MAG_TX_HASHING = MAG_VERSION + 2;
+	public final static int MAG_TX_DECISION = MAG_VERSION + 3;
+
+	// =========================================================================
+	// конфигурационные величины
+	static String directory;
+	static String directory_src;
+
+	public static String full_name(String name) {
+		return Paths.get(directory, name).toString();
+	}
+
+	public static String fname_btc(int fileIndex) {
+		return Paths.get(directory_src, String.format("blk%05d.dat", fileIndex)).toString();
+	}
+
+	public static long get_block_reward(int blockNumber) {
+		int p = blockNumber <= CHANGE_REWARD_BLOCK_COUNT ? 0 : (blockNumber - 1) / CHANGE_REWARD_BLOCK_COUNT;
+		return REWARD_INITIAL >> p;
+	}
+
+	// =========================================================================
+	public static void collect(Configuration config) throws Exception {
+		Log.message("BTC: COLLECT BLOCK FEE ===================\n");
+		directory = config.getString(pn_directory);
+		directory_src = config.getString(pn_directory_src);
+		//
+		Log.setup(new PrintStream(full_name(fn_log)));
+		//
+		FileExt file_src = null;
+		FileExt file_dst = null;
+		try {
+			int number_of_src_files = config.getInt(pn_number_of_src_files);
+			file_dst = new FileExt(full_name(config.getString(pn_file_dst)));
+			//
+
+			int cntrBtcBlocks = 0;
+			// LEVEL: FILE =========================================================
+			for (int countBtcFiles = 0; countBtcFiles < number_of_src_files; countBtcFiles++) {
+				Log.message("file [%d] ================================\n", countBtcFiles);
+				BtcData btcData = (new BtcData(fname_btc(countBtcFiles)));
+
+				int dataLength = btcData.bb.array().length;
+				Progress pro = new Progress(dataLength);
+
+				// LEVEL: BLOCK ====================================================
+				int limtBlock;
+
+				for (; btcData.bb.position() < dataLength; btcData.bb.position(limtBlock), cntrBtcBlocks++) {
+					
+					// mark [START .. STOP] block
+					if (btcData.bb.getInt() != BTC_MAG_MAIN)
+						Log.error(null, "**BLK** [%s] file=%d, blk=%d\n", "MAGIC value failed", countBtcFiles,
+								cntrBtcBlocks);
+					int sizeBlock = btcData.bb.getInt();
+					int positionBlock = btcData.bb.position();
+					limtBlock = positionBlock + sizeBlock;
+
+					pro.pos(positionBlock);
+					long reward = get_block_reward(cntrBtcBlocks);
+
+					// LEVEL: TRANSACTION [0] ==========================================
+
+					int tranVers = btcData.bb.getInt();
+					if (tranVers < 0 || tranVers > 2) {
+						Log.error(null, "**BLK** [%s] file=%d, blk=%d\n", "Parsing failed", countBtcFiles,
+								cntrBtcBlocks);
+					}
+
+					// INP.COUNT / FLAG ========================================
+					byte flag = 0;
+					int inpCount = btcData.bb_getVarInt();
+					if (inpCount == 0) {
+						if ((flag = btcData.bb.get()) != 1) {
+							Log.error(null, "**BLK** [%s] file=%d, blk=%d\n", "Parsing failed", countBtcFiles,
+									cntrBtcBlocks);
+						}
+						inpCount = btcData.bb_getVarInt();
+					} // -------------------------------------------------------
+
+					// SECTION [INP] ===========================================
+					for (int i = 0; i < inpCount; i++) {
+						btcData.skip(HASH_BYTES);
+						btcData.skip(Integer.BYTES);
+						btcData.skip_script(); // script
+						btcData.skip(Integer.BYTES);
+					} // SECTION [INP] -----------------------------------------
+
+					// SECTION [OUT] ===========================================
+					int outCount = btcData.bb_getVarInt();
+
+					long outValue = 0;
+					for (int i = 0; i < outCount; i++) {
+						outValue += btcData.bb.getLong();
+						btcData.skip_script(); // script
+					} // SECTION [OUT] -----------------------------------------
+
+					// ...
+					btcData.bb.position(limtBlock);
+				}
+				pro.finis();
+			}
+		} finally {
+			if (file_src != null)
+				file_src.close();
+			if (file_dst != null)
+				file_dst.close();
+		}
+		//
+		Log.setup(null);
+	}
+
+}
