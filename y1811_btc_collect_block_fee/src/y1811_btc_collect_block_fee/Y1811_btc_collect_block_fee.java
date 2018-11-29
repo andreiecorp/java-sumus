@@ -3,7 +3,6 @@ package y1811_btc_collect_block_fee;
 import java.io.File;
 import java.io.PrintStream;
 import java.nio.file.Paths;
-import java.util.Arrays;
 
 import org.apache.commons.configuration2.Configuration;
 import org.apache.commons.configuration2.builder.fluent.Configurations;
@@ -113,7 +112,7 @@ public class Y1811_btc_collect_block_fee {
 
 					btcData.skip(BTC_BLOCK_HEADER_BYTES);
 
-					int txCount = btcData.bb_getVarInt();
+					btcData.bb_getVarInt();
 
 					// LEVEL: TRANSACTION [0] ==========================================
 
@@ -124,10 +123,9 @@ public class Y1811_btc_collect_block_fee {
 					}
 
 					// INP.COUNT / FLAG ========================================
-					byte flag = 0;
 					int inpCount = btcData.bb_getVarInt();
 					if (inpCount == 0) {
-						if ((flag = btcData.bb.get()) != 1) {
+						if ((btcData.bb.get()) != 1) {
 							Log.error(null, "**BLK** [%s] file=%d, blk=%d\n", "Parsing failed", countBtcFiles,
 									cntrBtcBlocks);
 						}
