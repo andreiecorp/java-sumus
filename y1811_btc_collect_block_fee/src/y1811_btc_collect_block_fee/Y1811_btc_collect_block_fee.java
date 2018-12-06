@@ -14,18 +14,19 @@ import team.sumus.Progress;
 public class Y1811_btc_collect_block_fee {
 
 	// =========================================================================
-	final static String fn_config = "config.ini";
+	final static String fn_def_config = "config.ini";
 	final static String fn_log = "y1811_btc_collect_block_fee.log";
 
 	final static String pn_directory = "directory";
 	final static String pn_directory_src = "directory_src";
-	final static String pn_file_dst = "file_dst";
+	final static String pn_file_fee = "file_fee";
+	final static String pn_file_txc = "file_txc";
 
 	final static String pn_number_of_src_files = "number_of_src_files";
 
 	public static void main(String[] args) {
 		Log.message_time(">> START >>\n");
-		String fnameConfig = args.length >= 1 ? args[0] : fn_config;
+		String fnameConfig = args.length >= 1 ? args[0] : fn_def_config;
 		try {
 			Configuration config = (new Configurations()).properties(new File(fnameConfig));
 			collect(config);
@@ -76,18 +77,23 @@ public class Y1811_btc_collect_block_fee {
 		//
 		Log.setup(new PrintStream(full_name(fn_log)));
 		//
-		int cntrBtcBlocks = 0;
 		long maxFee = 0;
+		int maxTxc = 0;
+		int cntrBtcBlocks = 0;
 
 		FileExt file_src = null;
-		FileExt file_dst = null;
+		FileExt file_fee = null;
+		PrintStream file_txc = null;
+		int[] cntrVers = new int[10];
 		try {
+			int countBtcFiles = 0;
 			int number_of_src_files = config.getInt(pn_number_of_src_files);
-			file_dst = new FileExt(full_name(config.getString(pn_file_dst)));
+			file_fee = new FileExt(full_name(config.getString(pn_file_fee)));
+			file_txc = new PrintStream(full_name(config.getString(pn_file_txc)));
 			//
 
 			// LEVEL: FILE =========================================================
-			for (int countBtcFiles = 0; countBtcFiles < number_of_src_files; countBtcFiles++) {
+			for (; countBtcFiles < number_of_src_files; countBtcFiles++) {
 				Log.message("file [%d] ================================\n", countBtcFiles);
 				BtcData btcData = (new BtcData(fname_btc(countBtcFiles)));
 
@@ -98,11 +104,11 @@ public class Y1811_btc_collect_block_fee {
 				int limtBlock;
 
 				for (; btcData.bb.position() < dataLength; btcData.bb.position(limtBlock), cntrBtcBlocks++) {
-
 					// mark [START .. STOP] block
-					if (btcData.bb.getInt() != BTC_MAG_MAIN)
-						Log.error(null, "**BLK** [%s] file=%d, blk=%d\n", "MAGIC value failed", countBtcFiles,
-								cntrBtcBlocks);
+					int magic;
+					if ((magic = btcData.bb.getInt()) != BTC_MAG_MAIN)
+						Log.error(null, "\n**FAIL file=%d, blk=%d, MAGIC=%x\n ", countBtcFiles, cntrBtcBlocks, magic);
+
 					int sizeBlock = btcData.bb.getInt();
 					int positionBlock = btcData.bb.position();
 					limtBlock = positionBlock + sizeBlock;
@@ -112,23 +118,25 @@ public class Y1811_btc_collect_block_fee {
 
 					btcData.skip(BTC_BLOCK_HEADER_BYTES);
 
-					btcData.bb_getVarInt();
+					int txc = btcData.bb_getVarInt();
+					file_txc.printf("%d, \n", txc);
+					if (maxTxc < txc)
+						maxTxc = txc;
 
 					// LEVEL: TRANSACTION [0] ==========================================
 
 					int tranVers = btcData.bb.getInt();
-					if (tranVers < 0 || tranVers > 2) {
-						Log.error(null, "**BLK** [%s] file=%d, blk=%d\n", "Parsing failed", countBtcFiles,
-								cntrBtcBlocks);
-					}
+					if (tranVers >= 0 && tranVers < cntrVers.length)
+						cntrVers[tranVers]++;
+					else
+						Log.error(null, "\n**FAIL file=%d, blk=%d, VERS=%d\n ", countBtcFiles, cntrBtcBlocks, tranVers);
 
 					// INP.COUNT / FLAG ========================================
 					int inpCount = btcData.bb_getVarInt();
 					if (inpCount == 0) {
-						if ((btcData.bb.get()) != 1) {
-							Log.error(null, "**BLK** [%s] file=%d, blk=%d\n", "Parsing failed", countBtcFiles,
-									cntrBtcBlocks);
-						}
+						byte flag;
+						if ((flag = btcData.bb.get()) != 1)
+							Log.error(null, "\n**FAIL file=%d, blk=%d, FLAG=%d\n ", countBtcFiles, cntrBtcBlocks, flag);
 						inpCount = btcData.bb_getVarInt();
 					} // -------------------------------------------------------
 
@@ -151,11 +159,11 @@ public class Y1811_btc_collect_block_fee {
 
 					long fee = outValue - reward;
 					if (fee < 0)
-						fee = 0;
+						fee = -1;
 					if (maxFee < fee)
 						maxFee = fee;
 
-					file_dst.writeLong(fee);
+					file_fee.writeLong(fee);
 
 					// ...
 					btcData.bb.position(limtBlock);
@@ -165,10 +173,20 @@ public class Y1811_btc_collect_block_fee {
 		} finally {
 			if (file_src != null)
 				file_src.close();
-			if (file_dst != null)
-				file_dst.close();
+			if (file_fee != null)
+				file_fee.close();
+			if (file_txc != null)
+				file_txc.close();
+			Log.message("\n");
+
+			for (int i = 0; i < cntrVers.length; i++)
+				if (cntrVers[i] > 0)
+					Log.message("Number of blocks version (%d) = %d\n", i, cntrVers[i]);
+
 			Log.message("Processed [%d] blocks\n", cntrBtcBlocks);
 			Log.message("Max Fee = %d\n", maxFee);
+			Log.message("Max transactions per block = %d\n", maxTxc);
+
 		}
 		//
 		Log.setup(null);
