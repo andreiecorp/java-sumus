@@ -3,6 +3,8 @@ package team.sumus;
 import java.io.PrintStream;
 import java.time.LocalTime;
 
+/** @deprecated Use <b>"team.susmus.Sys"</b> class instead */
+@Deprecated 
 public abstract class Log {
 	static PrintStream xout;
 	static boolean debug = false;

@@ -19,12 +19,12 @@ public class Progress {
 	public long pos(long pos) {
 		int cur = (int) (gra * pos / max);
 		for (; this.cur < cur; this.cur++)
-			Log.message(".");
+			Sys.log(".");
 		return pos;
 	}
 
 	public void finis() {
 		pos(max);
-		Log.message("\n");
+		Sys.log("\n");
 	}
 }

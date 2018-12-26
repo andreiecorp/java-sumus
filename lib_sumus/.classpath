@@ -5,6 +5,6 @@
 	<classpathentry kind="var" path="LIB3/org.apache.commons/commons-logging-1.2.jar"/>
 	<classpathentry kind="var" path="LIB3/org.apache.commons/commons-beanutils-1.9.3.jar"/>
 	<classpathentry kind="var" path="LIB3/org.apache.commons/commons-lang3-3.7.jar"/>
-	<classpathentry kind="var" path="LIB3"/>
+	<classpathentry kind="var" path="LIB3/org.apache.commons/commons-configuration2-2.2.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

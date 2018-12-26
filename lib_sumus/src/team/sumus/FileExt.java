@@ -18,7 +18,7 @@ public class FileExt extends RandomAccessFile {
 			setLength(pos);
 			seek(pos);
 		} catch (Exception e) {
-			Log.error(e, null);
+			Sys.log_error(e, null);
 		}
 	}
 
@@ -26,7 +26,7 @@ public class FileExt extends RandomAccessFile {
 		try {
 			return getFilePointer();
 		} catch (IOException e) {
-			Log.error(e, null);
+			Sys.log_error(e, null);
 			return -1;
 		}
 	}
@@ -36,7 +36,7 @@ public class FileExt extends RandomAccessFile {
 			setLength(0);
 			seek(0);
 		} catch (Exception e) {
-			Log.error(e, null);
+			Sys.log_error(e, null);
 		}
 	}
 
