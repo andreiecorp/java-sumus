@@ -5,84 +5,73 @@ import java.util.Random;
 import team.sumus.Sys;
 
 public class Net {
+	// ---------------------------------------------------------
+
 	/** временная последовательность событий */
-	public final Timeline tmln = new Timeline();
+	public final TimeLine timeline;
 
 	/** узлы сети */
 	public final Node[] nodes;
+	
+	int status;
 
-	public class Node {
-		public int length = 0;
-		public final int[] links;
+	public final EH eh_block = new EH_Block();
+	public final EH eh_request = new EH_Request();
 
-		/** состояние узла */
-		public int stat;
-
-		public Node(int max_links) {
-			links = new int[max_links];
-		}
-
-		public void add_link(int link) {
-			links[length++] = link;
-		}
-
-		public int vacant() {
-			return links.length - length;
-		}
-
-		public int find_link(int link) {
-			for (int i = 0; i < length; i++)
-				if (links[i] == link)
-					return i;
-			return -1;
-		}
-	}
+	// ---------------------------------------------------------
 
 	public Net(int node_number, int max_links) {
+		timeline = new TimeLine(this);
+		//
 		nodes = new Node[node_number];
 		for (int i = 0; i < nodes.length; i++)
 			nodes[i] = new Node(max_links);
 	}
 
 	/** очистить топологию сети */
-	public void clear_links() {
+	public void clear() {
+		timeline.clear();
+		//
 		for (Node node : nodes)
 			node.length = 0;
 	}
 
 	/** очистить состояние узлов сети */
 	public void clear_net_status() {
+		status = 0;
 		for (Node node : nodes)
-			node.stat = 0;
+			node.status = 0;
 	}
 
 	/**
 	 * проверка "связности" результата
+	 * 
 	 * @return признак "связности" результата
 	 */
 	public boolean check_connectivity() {
 		clear_net_status();
-		nodes[0].stat = 1;
+		nodes[0].status = 1;
 		//
 		boolean not_finished;
 		do {
 			not_finished = false;
 			for (Node node : nodes) {
-				if (node.stat == 1) {
-					node.stat = 2;
+				if (node.status == 1) {
+					node.status = 2;
 					for (int i = 0; i < node.length; i++) {
 						Node node_adjacent = nodes[node.links[i]];
-						if (node_adjacent.stat == 0) {
-							node_adjacent.stat = 1;
+						if (node_adjacent.status == 0) {
+							node_adjacent.status = 1;
 							not_finished = true;
 						}
 					}
 				}
 			}
 		} while (not_finished);
+		
 		// проверить прохождение по всем узлам
 		for (Node node : nodes) {
-			if (node.stat == 0)
+			if (node.status == 0)
 				return false;
 		}
 		return true;

@@ -41,21 +41,26 @@ public class y1812_net_distr {
 		//
 		Sys.log("node.number_of = %d\n", node_number);
 		//
-		Net_SMS04 net = new Net_SMS04(node_number, node_link);
+		Net net = new Net(node_number, node_link);
+
 		boolean ok = net.build_mode0();
 		Sys.log("construction = %s\n", ok ? "ok" : "failed");
-//		net.log();
-		// timeline test
-		Timeline tmln = net.tmln;
+
+		net.eh_request.do_log = cfg.get_int("log.req", 1) != 0;
+		net.eh_block.do_log = cfg.get_int("log.rcv", 1) != 0;
 		//
-		tmln.add_mark(100, 1, 42);
-		tmln.add_mark(110, 2, 42);
-		tmln.add_mark(90, 3, 42);
-		tmln.add_mark(80, 4, 42);
-		tmln.log();
-		tmln.take_mark();
-		tmln.log();
-		tmln.add_mark(100, 5, 42);
-		tmln.log();
+		int time2process = cfg.get_int("node.time2process", 100);
+		int time2request = cfg.get_int("node.time2request", 100);
+		int time2send_block = cfg.get_int("node.time2send_block", 1000);
+		for (Node node : net.nodes) {
+			node.time2send = 0;
+			node.time2process = time2process;
+			node.time2request = time2request;
+			node.time2send_block = time2send_block;
+		}
+
+		//
+		net.timeline.add_event(net.eh_block, 1, 0, -1);
+		net.timeline.exec();
 	}
 }
