@@ -3,7 +3,6 @@ package team.sumus;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 
-
 public class FileExt extends RandomAccessFile {
 	public FileExt(String fname, String mode) throws Exception {
 		super(fname, mode);

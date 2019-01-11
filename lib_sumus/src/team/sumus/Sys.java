@@ -4,8 +4,14 @@ import java.io.FileNotFoundException;
 import java.io.PrintStream;
 import java.nio.file.Paths;
 import java.time.LocalTime;
+import java.util.Random;
 
 public final class Sys {
+	////////////////////////////////////////////////////////////
+	// RANDOM
+
+	public static final Random rand = new Random(42);
+
 	////////////////////////////////////////////////////////////
 	// ROOT and FileNames
 
@@ -115,7 +121,6 @@ public final class Sys {
 					int v = a[i];
 					a[i] = a[j];
 					a[j] = v;
-
 				}
 	}
 }

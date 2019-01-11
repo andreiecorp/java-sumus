@@ -2,28 +2,41 @@ package y1811_histogram;
 
 public class Histogram {
 	public final int[] h;
-	public final long mini;
-	public final long maxi;
+	public final long min;
+	public final long max;
 	final double norm;
 
-	public Histogram(int nmbrIntv, long mini, long maxi) {
+	/**
+	 * Создание накопителя гистограммы
+	 * @param nmbrIntv количество значений 
+	 * @param min граница 0-го и 1-го значения
+	 * @param max граница предпоследнего и последнего значения
+	 */
+	public Histogram(int nmbrIntv, long min, long max) {
 		this.h = new int[nmbrIntv];
-		this.mini = mini;
-		this.maxi = maxi;
-		this.norm = (nmbrIntv - 2.0) / (maxi - mini);
+		this.min = min;
+		this.max = max;
+		this.norm = (double) (nmbrIntv - 2) / (max - min);
 	}
 
-	public long get_lim(int pos) {
-		return Math.round(pos * (maxi - mini) / (h.length - 1.0)) + mini;
-	}
-
+	/**
+	 * Накопление одиночного значения
+	 * @param v значение
+	 */
 	public void set(long v) {
-		int p = (int) Math.round((v - mini) * norm + 0.5);
-		if (p < 0)
+		int p;
+		if (v < min)
 			p = 0;
-		else if (p > h.length - 1)
+		else if (v >= max)
 			p = h.length - 1;
+		else {
+			p = (int) Math.round((v - min) * norm + 0.5);
+		}
 		h[p]++;
 	}
-	
+
+	public long get_lim_(int pos) {
+		return Math.round(pos * (max - min) / (h.length - 1.0)) + min;
+	}
+
 }

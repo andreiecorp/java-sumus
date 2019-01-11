@@ -7,7 +7,7 @@ import java.nio.file.Paths;
 import org.apache.commons.configuration2.Configuration;
 import org.apache.commons.configuration2.builder.fluent.Configurations;
 
-import team.sumus.Log;
+import team.sumus.Sys;
 import team.sumus.FileExt;
 import team.sumus.Progress;
 
@@ -16,6 +16,10 @@ public class Y1811_histogram {
 	// =========================================================================
 	final static String fn_config = "config.ini";
 	final static String fn_log = "histogram.log";
+
+	final static String pn_action = "action";
+	final static String pv_action_scan = "scan";
+	final static String pv_action_histogram = "histogram";
 
 	final static String pn_directory = "directory";
 	final static String pn_file_src = "file_src";
@@ -32,15 +36,22 @@ public class Y1811_histogram {
 
 	// =========================================================================
 	public static void main(String[] args) {
-		Log.message_time(">> START >>\n");
+		Sys.log_time(">> START >>\n");
 		String fnameConfig = args.length >= 1 ? args[0] : fn_config;
 		try {
 			Configuration config = (new Configurations()).properties(new File(fnameConfig));
-			histogram(config);
+			String action = config.getString(pn_action, pv_action_histogram);
+			switch (action) {
+			case pv_action_histogram:
+				histogram(config);
+				break;
+			default:
+				Sys.log("??? unknown action\n");
+			}
 		} catch (Exception e) {
-			Log.error(e, null);
+			Sys.log_error(e, null);
 		}
-		Log.message_time("<< FINIS <<\n");
+		Sys.log_time("<< FINIS <<\n");
 	}
 
 	// =========================================================================
@@ -53,23 +64,22 @@ public class Y1811_histogram {
 
 	// =========================================================================
 	public static void histogram(Configuration config) throws Exception {
-		Log.message("HISTOGRAM ===================\n");
+		Sys.log("HISTOGRAM ===================\n");
 		directory = config.getString(pn_directory);
 		//
-		Log.setup(new PrintStream(full_name(fn_log)));
+		Sys.log_name(fn_log);
 		//
 		FileExt file_src = null;
 		PrintStream file_dst = null;
 		try {
 			file_src = new FileExt(full_name(config.getString(pn_file_src)), "r");
-			file_dst = new PrintStream(full_name(config.getString(pn_file_dst)));
 
 			String src_format = config.getString(pn_src_format);
 			switch (src_format.toUpperCase()) {
 			case pv_BIN_LONG:
 				break;
 			default:
-				Log.error(null, "UNSUPPORTED SRC FILE FORMAT\n");
+				Sys.log_error(null, "UNSUPPORTED SRC FILE FORMAT\n");
 			}
 
 			long min = config.getLong(pn_min);
@@ -78,8 +88,9 @@ public class Y1811_histogram {
 			long histFirstPoint = config.getLong(pn_first_point);
 			int histStepToNextPoint = config.getInt(pn_step_next_point, 1);
 			int histStepToNextSeq = config.getInt(pn_step_next_sequence);
-			//
 			long numbOfPoints = (file_src.length() / Long.BYTES) - histFirstPoint;
+			//
+
 			int numbOfSequ;
 			int sizeOfSequ;
 			if (histStepToNextPoint == 1) {
@@ -114,6 +125,12 @@ public class Y1811_histogram {
 			pro.finis();
 			pro = null;
 			//
+			String file_dst_name = config.getString(pn_file_dst, "");
+			if (file_dst_name.length() == 0)
+				file_dst_name = String.format("histogram_snp%d_sns%d_mn%d_mx%d.csv", histStepToNextPoint,
+						histStepToNextSeq, min, max);
+			//
+			file_dst = new PrintStream(full_name(file_dst_name));
 			file_dst.printf("Number of points = %d\n", numbOfPoints);
 			file_dst.printf("Histogram minimum value = %d\n", min);
 			file_dst.printf("Histogram maximum value = %d\n", max);
@@ -133,7 +150,7 @@ public class Y1811_histogram {
 			file_dst.close();
 		}
 		//
-		Log.setup(null);
+		Sys.log_set(null);
 	}
 
 }
