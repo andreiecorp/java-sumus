@@ -1,46 +1,29 @@
 package y1812_net_distr;
 
-import java.util.Random;
-
-import team.sumus.Sys;
+import java.util.Arrays;
 
 public class Net {
-	// ---------------------------------------------------------
-
-	/** временная последовательность событий */
-	public final TimeLine timeline;
-
 	/** узлы сети */
 	public final Node[] nodes;
-	
-	int status;
 
-	public final EH eh_block = new EH_Block();
-	public final EH eh_request = new EH_Request();
-
-	// ---------------------------------------------------------
-
-	public Net(int node_number, int max_links) {
-		timeline = new TimeLine(this);
-		//
-		nodes = new Node[node_number];
+	/**
+	 * Создание "пустой" сети
+	 * 
+	 * @param numNodes количество узлов
+	 * @param maxLinks макс.количество связей на узел
+	 */
+	public Net(int numNodes, int maxLinks) {
+		nodes = new Node[numNodes];
 		for (int i = 0; i < nodes.length; i++)
-			nodes[i] = new Node(max_links);
+			nodes[i] = new Node(maxLinks);
 	}
 
-	/** очистить топологию сети */
+	/**
+	 * Очистка сети.
+	 */
 	public void clear() {
-		timeline.clear();
-		//
 		for (Node node : nodes)
-			node.length = 0;
-	}
-
-	/** очистить состояние узлов сети */
-	public void clear_net_status() {
-		status = 0;
-		for (Node node : nodes)
-			node.status = 0;
+			node.clear();
 	}
 
 	/**
@@ -48,122 +31,107 @@ public class Net {
 	 * 
 	 * @return признак "связности" результата
 	 */
-	public boolean check_connectivity() {
-		clear_net_status();
+	public boolean connectivity() {
+		for (Node node : nodes)
+			node.status = 0;
 		nodes[0].status = 1;
+		int count_nodes = nodes.length - 1;
 		//
-		boolean not_finished;
-		do {
-			not_finished = false;
+		boolean was_action = true;
+		while (was_action) {
+			was_action = false;
+			// провести сканирование всех узлов
 			for (Node node : nodes) {
-				if (node.status == 1) {
-					node.status = 2;
-					for (int i = 0; i < node.length; i++) {
-						Node node_adjacent = nodes[node.links[i]];
-						if (node_adjacent.status == 0) {
-							node_adjacent.status = 1;
-							not_finished = true;
-						}
-					}
+				if (node.status != 1)
+					continue;
+				// узел в состоянии
+				node.status = 2;
+				for (Integer j : node.links) {
+					Node nodej = nodes[j];
+					if (nodej.status != 0)
+						continue;
+					// проверить количество пройденных узлов
+					if (--count_nodes <= 0)
+						return true;
+					// указать, что узел пройден
+					nodej.status = 1;
+					was_action = true;
 				}
 			}
-		} while (not_finished);
-		
-		// проверить прохождение по всем узлам
-		for (Node node : nodes) {
-			if (node.status == 0)
-				return false;
 		}
-		return true;
+		return false;
 	}
-
-	/**
-	 * особое перечисление "вверх", исключая указанное значение и ограниченное
-	 * сверху
-	 * 
-	 * @param j       "предыдущее" значение
-	 * @param exclude "новое" значение не д.б. равно
-	 * @param limit   "новое" значение д.б. меньше
-	 * @return "новое" значение
-	 */
-	int next(int j, int exclude, int limit) {
-		while (true) {
-			j++;
-			if (j == exclude)
-				continue;
-			if (j < limit)
-				return j;
-			j = -1;
-		}
-	}
-
-	Random rnd = new Random(42); // seed
 
 	/**
 	 * Построение графа по методу "хаос", с максимальным использованием связей.
 	 * 
-	 * @return признак "связности" результата
+	 * @param mode режим построения. <b>0</b> "хаос", с максимальным использованием
+	 *             связей. Других режимов нет.
+	 * @return признак "связности" мети.
 	 */
-	public boolean build_mode0() {
+	public boolean build(int mode) {
+		if (mode != 0)
+			return false; // нет такого режима посторения
+
+		int nodes_size = nodes.length;
 
 		// 1. очистка
 		for (Node node : nodes)
-			node.length = 0;
+			node.clear();
 
 		// 2. построение
 		boolean was_action = true;
 		while (was_action) {
 			was_action = false;
 			// проход по всем "вакантным" узлам
-			for (int i = 0; i < nodes.length; i++) {
-				if (nodes[i].vacant() == 0)
+			for (int i = 0; i < nodes_size; i++) {
+				Node node = nodes[i];
+				if (node.linksNumb >= node.links.length)
 					continue;
+
 				// найти "случайный" сопрягаемый узел
-				boolean j_found = false;
-				int j = rnd.nextInt(nodes.length);
-				for (int k = nodes.length - 2; k >= 0; k--) {
-					j = next(j, i, nodes.length); // гарантировать несовпадение и предел
-					if (nodes[i].find_link(j) >= 0) // уже есть связь?
+				int j = team.sumus.Sys.rand.nextInt(nodes_size);
+				//
+				for (int k = nodes_size - 2; k >= 0; k--) {
+					// "следующий" номер, кроме i
+					while (true) {
+						j++;
+						if (j == i)
+							continue;
+						if (j < nodes_size)
+							break;
+						j = -1;
+					}
+
+					// уже есть связь?
+					boolean already_linked = false;
+					for (Integer m : node.links)
+						if (j == m) {
+							already_linked = true;
+							break;
+						}
+					if (already_linked)
 						continue;
-					if (nodes[j].vacant() == 0) // сопрягаемый имеет "вакансии"?
+
+					// сопрягаемый имеет "вакансии"?
+					Node nodej = nodes[j];
+					if (nodej.linksNumb >= nodej.links.length)
 						continue;
-					j_found = true;
+
+					// сопряжение
+					was_action = true;
+					node.add(j);
+					nodej.add(i);
 					break;
 				}
-				//
-				if (!j_found)
-					continue;
-				// сопряжение
-				was_action = true;
-				nodes[i].add_link(j);
-				nodes[j].add_link(i);
 			}
 		}
-
-		// 4. проверка связности
-		boolean ok = check_connectivity();
 
 		// 5. декоративная сортировка
 		for (Node node : nodes)
-			Sys.sort(node.links, node.length);
+			Arrays.sort(node.links);
 
-		return ok;
-	}
-
-	public void log() {
-		Sys.log("\n--------------------------------\n");
-		Sys.log("Net contents, nodes number = %d\n", nodes.length);
-		Sys.log("[node_index], links/vacant : link0, link1, ... \n", nodes.length);
-		for (int i = 0; i < nodes.length; i++) {
-			Node node = nodes[i];
-			Sys.log("[%d], %d/%d : ", i, node.length, node.vacant());
-			for (int k = 0; k < node.length; k++) {
-				if (k > 0)
-					Sys.log(", ");
-				Sys.log("%d", node.links[k]);
-			}
-			Sys.log("\n");
-		}
+		return connectivity();
 	}
 
 }

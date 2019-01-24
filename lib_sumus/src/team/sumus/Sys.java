@@ -112,15 +112,4 @@ public final class Sys {
 		throw new Error();
 	}
 
-	////////////////////////////////////////////////////////////
-	// sort
-	public static void sort(int[] a, int length) {
-		for (int i = 0; i < length - 1; i++)
-			for (int j = i + 1; j < length; j++)
-				if (a[i] > a[j]) {
-					int v = a[i];
-					a[i] = a[j];
-					a[j] = v;
-				}
-	}
 }

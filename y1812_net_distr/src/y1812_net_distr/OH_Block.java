@@ -1,7 +1,7 @@
 package y1812_net_distr;
 
 /** Обработчик события "блок получен" */
-public class EH_Block extends EH {
+public class OH_Block extends OH_ {
 
 	@Override
 	public String iden() {
@@ -9,10 +9,10 @@ public class EH_Block extends EH {
 	}
 
 	@Override
-	public void exec(TimeEvent evt) {
-		Net net = evt.net;
+	public void exec(O_Event evt) {
+		O_Net net = evt.net;
 		int indxNode = evt.indxNode;
-		Node node = net.nodes[indxNode];
+		O_Node node = net.nodes[indxNode];
 		if (node.status == 2) // пропуск неэффективных событий
 			return;
 		node.status = 2;
@@ -23,10 +23,10 @@ public class EH_Block extends EH {
 		// "очередь" раздачи блока свободна
 		node.time2send = 0;
 		// размещение "успешных" запросов к этому узлу
-		TimeLine timeline = net.timeline;
+		O_Time timeline = net.timeline;
 		for (int i = 0; i < node.length; i++) {
 			int indxNext = node.links[i];
-			Node nodeNext = evt.net.nodes[indxNext];
+			O_Node nodeNext = evt.net.nodes[indxNext];
 			if (nodeNext.status != 0)
 				continue;
 			timeline.add_event(net.eh_request, node.time2request(), indxNext, indxNode);

@@ -2,56 +2,41 @@ package y1812_net_distr;
 
 import java.util.ArrayList;
 
-import team.sumus.Sys;
+public class TimeLine<T extends TimeEvent> {
+	long now = 0;
+	final ArrayList<T> events = new ArrayList<>();
 
-public class TimeLine {
-	// ---------------------------------------------------------
-	long now_time = 0;
-
-	public final Net net;
-	final ArrayList<TimeEvent> line;
-
-	// ---------------------------------------------------------
-	public TimeLine(Net net) {
-		this.net = net;
-		line = new ArrayList<>();
-	}
-
-	public void clear() {
-		now_time = 0;
-		line.clear();
+	public long now() {
+		return now;
 	}
 
 	/**
-	 * Построение события и добавление его в Timeline
+	 * Добавление события
 	 * 
-	 * @param handler объект - обработчик события
-	 * @param delay   задержка выполнения события
-	 * @param node    индекс узла выполнения события
-	 * @param acti    индекс узла, создавшего событие
+	 * @param event <b>событие</b>
 	 */
-	public void add_event(EH handler, long delay, int node, int acti) {
-		TimeEvent event = new TimeEvent(net, handler, now_time + delay, node, acti);
+	public void put(T event) {
 		int i = 0;
-		for (; i < line.size(); i++)
-			if (line.get(i).time > event.time)
+		for (; i < events.size(); i++)
+			if (event.time < events.get(i).time)
 				break;
-		line.add(i, event);
+		events.add(i, event);
 	}
 
-	public void exec() {
-		net.clear_net_status();
-		net.status = net.nodes.length;
-		//
-		while (!line.isEmpty() && (net.status > 0)) {
-			TimeEvent evt = line.get(0);
-			line.remove(0);
-			now_time = evt.time;
-			evt.handler.exec(evt);
-		}
-		Sys.log("\n");
-		Sys.log("                    |--|--|--|--|--|--|--|\n");
-		Sys.log("distribution time = %d\n", now_time);
+	/**
+	 * Получение очередного события. После получения, событие удаляется из очереди
+	 * событий.
+	 * 
+	 * @return <b>событие</b>, если очередь не пуста. <b>null</b>, если очередь
+	 *         пуста.
+	 */
+	public T get() {
+		if (events.isEmpty())
+			return null;
+		T event = events.get(0);
+		events.remove(0);
+		now = event.time;
+		return event;
 	}
 
 }
