@@ -2,7 +2,7 @@ package team.sumus.number;
 
 import org.junit.*;
 
-import team.sumus.Log;
+import team.sumus.Sys;
 import team.sumus.number.LongDecimal;
 import team.sumus.number.LongInteger;
 
@@ -16,19 +16,19 @@ public final class Test_LongNumber {
 	boolean log(String[] arg, String res, String cmp) {
 		boolean ok = res.equals(cmp);
 		if (!ok) {
-			Log.message("arguments:");
+			Sys.log("arguments:");
 			for (int i = 0; i < arg.length; i++)
-				Log.message("  %s", arg[i]);
-			Log.message("\n  expected:  %s", res);
-			Log.message("\n  received:  %s\n", cmp);
+				Sys.log("  %s", arg[i]);
+			Sys.log("\n  expected:  %s", res);
+			Sys.log("\n  received:  %s\n", cmp);
 		}
 		return ok;
 	}
 
 	@Test
 	public void test() {
-		Log.message_time("Long Numbers Test\n");
-		Log.message_time(">> START >>\n");
+		Sys.log_time("Long Numbers Test\n");
+		Sys.log_time(">> START >>\n");
 		try {
 			String sa, sb, sc;
 
@@ -41,7 +41,7 @@ public final class Test_LongNumber {
 					continue;
 				if (sa.startsWith("[")) {
 					cntx = sa;
-					Log.message("%s\n", cntx);
+					Sys.log("%s\n", cntx);
 					continue;
 				}
 				// -------------------------------------------------------------
@@ -141,9 +141,9 @@ public final class Test_LongNumber {
 
 			finp.close();
 		} catch (Exception e) {
-			Log.error(e, "");
+			Sys.log_error(e, "");
 		}
-		Log.message_time("<< FINIS <<\n");
+		Sys.log_time("<< FINIS <<\n");
 	}
 
 }

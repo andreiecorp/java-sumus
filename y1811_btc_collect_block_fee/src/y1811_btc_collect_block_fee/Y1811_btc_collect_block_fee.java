@@ -8,7 +8,7 @@ import org.apache.commons.configuration2.Configuration;
 import org.apache.commons.configuration2.builder.fluent.Configurations;
 
 import team.sumus.FileExt;
-import team.sumus.Log;
+import team.sumus.Sys;
 import team.sumus.Progress;
 
 public class Y1811_btc_collect_block_fee {
@@ -25,15 +25,15 @@ public class Y1811_btc_collect_block_fee {
 	final static String pn_number_of_src_files = "number_of_src_files";
 
 	public static void main(String[] args) {
-		Log.message_time(">> START >>\n");
+		Sys.log_time(">> START >>\n");
 		String fnameConfig = args.length >= 1 ? args[0] : fn_def_config;
 		try {
 			Configuration config = (new Configurations()).properties(new File(fnameConfig));
 			collect(config);
 		} catch (Exception e) {
-			Log.error(e, null);
+			Sys.log_error(e, null);
 		}
-		Log.message_time("<< FINIS <<\n");
+		Sys.log_time("<< FINIS <<\n");
 	}
 
 	// =========================================================================
@@ -71,11 +71,11 @@ public class Y1811_btc_collect_block_fee {
 
 	// =========================================================================
 	public static void collect(Configuration config) throws Exception {
-		Log.message("BTC: COLLECT BLOCK FEE ===================\n");
+		Sys.log("BTC: COLLECT BLOCK FEE ===================\n");
 		directory = config.getString(pn_directory);
 		directory_src = config.getString(pn_directory_src);
 		//
-		Log.setup(new PrintStream(full_name(fn_log)));
+		Sys.log_set(new PrintStream(full_name(fn_log)));
 		//
 		long maxFee = 0;
 		int maxTxc = 0;
@@ -94,7 +94,7 @@ public class Y1811_btc_collect_block_fee {
 
 			// LEVEL: FILE =========================================================
 			for (; countBtcFiles < number_of_src_files; countBtcFiles++) {
-				Log.message("file [%d] ================================\n", countBtcFiles);
+				Sys.log("file [%d] ================================\n", countBtcFiles);
 				BtcData btcData = (new BtcData(fname_btc(countBtcFiles)));
 
 				int dataLength = btcData.bb.array().length;
@@ -107,7 +107,7 @@ public class Y1811_btc_collect_block_fee {
 					// mark [START .. STOP] block
 					int magic;
 					if ((magic = btcData.bb.getInt()) != BTC_MAG_MAIN)
-						Log.error(null, "\n**FAIL file=%d, blk=%d, MAGIC=%x\n ", countBtcFiles, cntrBtcBlocks, magic);
+						Sys.log_error(null, "\n**FAIL file=%d, blk=%d, MAGIC=%x\n ", countBtcFiles, cntrBtcBlocks, magic);
 
 					int sizeBlock = btcData.bb.getInt();
 					int positionBlock = btcData.bb.position();
@@ -129,14 +129,14 @@ public class Y1811_btc_collect_block_fee {
 					if (tranVers >= 0 && tranVers < cntrVers.length)
 						cntrVers[tranVers]++;
 					else
-						Log.error(null, "\n**FAIL file=%d, blk=%d, VERS=%d\n ", countBtcFiles, cntrBtcBlocks, tranVers);
+						Sys.log_error(null, "\n**FAIL file=%d, blk=%d, VERS=%d\n ", countBtcFiles, cntrBtcBlocks, tranVers);
 
 					// INP.COUNT / FLAG ========================================
 					int inpCount = btcData.bb_getVarInt();
 					if (inpCount == 0) {
 						byte flag;
 						if ((flag = btcData.bb.get()) != 1)
-							Log.error(null, "\n**FAIL file=%d, blk=%d, FLAG=%d\n ", countBtcFiles, cntrBtcBlocks, flag);
+							Sys.log_error(null, "\n**FAIL file=%d, blk=%d, FLAG=%d\n ", countBtcFiles, cntrBtcBlocks, flag);
 						inpCount = btcData.bb_getVarInt();
 					} // -------------------------------------------------------
 
@@ -177,19 +177,19 @@ public class Y1811_btc_collect_block_fee {
 				file_fee.close();
 			if (file_txc != null)
 				file_txc.close();
-			Log.message("\n");
+			Sys.log("\n");
 
 			for (int i = 0; i < cntrVers.length; i++)
 				if (cntrVers[i] > 0)
-					Log.message("Number of blocks version (%d) = %d\n", i, cntrVers[i]);
+					Sys.log("Number of blocks version (%d) = %d\n", i, cntrVers[i]);
 
-			Log.message("Processed [%d] blocks\n", cntrBtcBlocks);
-			Log.message("Max Fee = %d\n", maxFee);
-			Log.message("Max transactions per block = %d\n", maxTxc);
+			Sys.log("Processed [%d] blocks\n", cntrBtcBlocks);
+			Sys.log("Max Fee = %d\n", maxFee);
+			Sys.log("Max transactions per block = %d\n", maxTxc);
 
 		}
 		//
-		Log.setup(null);
+		Sys.log_set(null);
 	}
 
 }

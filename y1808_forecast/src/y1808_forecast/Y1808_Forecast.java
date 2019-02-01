@@ -8,7 +8,7 @@ import java.util.Random;
 import org.apache.commons.configuration2.Configuration;
 import org.apache.commons.configuration2.builder.fluent.Configurations;
 
-import team.sumus.Log;
+import team.sumus.Sys;
 import team.sumus.maths.Linear;
 
 public class Y1808_Forecast {
@@ -36,23 +36,23 @@ public class Y1808_Forecast {
 	}
 
 	public static void main(String[] args) {
-		Log.message_time(">> START: %s >>\n", pval_application);
+		Sys.log_time(">> START: %s >>\n", pval_application);
 		String fnameConfig = args.length >= 1 ? args[0] : "config.ini";
 
 		try {
 			new Algo((new Configurations()).properties(new File(fnameConfig)));
 			
 		} catch (Exception e) {
-			Log.error(e, null);
+			Sys.log_error(e, null);
 		}
 
-		Log.message_time("<< FINIS <<\n");
+		Sys.log_time("<< FINIS <<\n");
 	}
 
 	public static void algo_0(Configuration config) throws IOException {
 
 		if (!config.getString(pnam_application, "").equalsIgnoreCase(pval_application)) {
-			Log.message("**** Illegal %s value, expected = %s\n", pnam_application, pval_application);
+			Sys.log("**** Illegal %s value, expected = %s\n", pnam_application, pval_application);
 			return;
 		}
 
@@ -95,7 +95,7 @@ public class Y1808_Forecast {
 			if (s.name().equalsIgnoreCase(style))
 				sty = s;
 		if (sty == null) {
-			Log.message("**** Illegal assign %s = %s\n", "style", style);
+			Sys.log("**** Illegal assign %s = %s\n", "style", style);
 			return;
 		}
 
@@ -160,7 +160,7 @@ public class Y1808_Forecast {
 					continue;
 				}
 
-				// if (i == 9) Log.message("i=%d\n", i);
+				// if (i == 9) Sys.log("i=%d\n", i);
 
 				// заполним исходные данные
 				int p = (i - 0) - 1;

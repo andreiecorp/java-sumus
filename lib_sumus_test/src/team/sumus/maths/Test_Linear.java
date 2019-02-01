@@ -3,7 +3,7 @@ package team.sumus.maths;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Random;
 import org.junit.Test;
-import team.sumus.Log;
+import team.sumus.Sys;
 
 public final class Test_Linear {
 
@@ -15,10 +15,10 @@ public final class Test_Linear {
 
 	@Test
 	public void test() {
-		Log.message_time("Linear Algebra Decide Test\n");
-		Log.message_time(">> START >>\n");
+		Sys.log_time("Linear Algebra Decide Test\n");
+		Sys.log_time(">> START >>\n");
 
-		Log.message_time("[%s] ...", "Gaussian Elimination");
+		Sys.log_time("[%s] ...", "Gaussian Elimination");
 		for (int iter = 0; iter < 1000; iter++) {
 			int dim = rand.nextInt(10) + 2;
 			double[][] m = Linear.matrix(dim, dim);
@@ -38,9 +38,9 @@ public final class Test_Linear {
 			double diff = Linear.vect_difference(a, b);
 			assertTrue(diff < 1e-10);
 		}
-		Log.message(" ok\n");
+		Sys.log(" ok\n");
 
-		Log.message_time("<< FINIS <<\n");
+		Sys.log_time("<< FINIS <<\n");
 	}
 	
 }

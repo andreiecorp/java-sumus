@@ -14,8 +14,8 @@ public class TimeEventNet extends TimeEvent {
 	/**
 	 * Построение события
 	 * 
-	 * @param code  код события
 	 * @param time  актуальный момент выполнения
+	 * @param code  код события
 	 * @param xnode индекс узла выполнения события
 	 * @param xgene индекс узла, создавшего событие
 	 */

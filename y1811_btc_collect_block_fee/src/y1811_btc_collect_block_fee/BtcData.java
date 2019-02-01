@@ -5,7 +5,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
 import team.sumus.FileExt;
-import team.sumus.Log;
+import team.sumus.Sys;
 
 public class BtcData {
 	public final ByteBuffer bb;
@@ -17,14 +17,14 @@ public class BtcData {
 			data = new FileExt(fname, "r");
 			len = (int) data.length();
 		} catch (Exception e) {
-			Log.error(e, null);
+			Sys.log_error(e, null);
 		}
 		bb = ByteBuffer.wrap(new byte[len]).order(ByteOrder.LITTLE_ENDIAN);
 		try {
 			data.read(bb.array());
 			data.close();
 		} catch (Exception e) {
-			Log.error(e, null);
+			Sys.log_error(e, null);
 		}
 	}
 
@@ -42,7 +42,7 @@ public class BtcData {
 			return bb.getInt() & 0xFFFFFFFF;
 		long vv = bb.getLong();
 		if (vv < 0)
-			Log.error(null, "VarInt format");
+			Sys.log_error(null, "VarInt format");
 		return vv;
 	}
 

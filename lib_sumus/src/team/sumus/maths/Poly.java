@@ -2,7 +2,7 @@ package team.sumus.maths;
 
 import java.util.Arrays;
 
-import team.sumus.Log;
+import team.sumus.Sys;
 
 public final class Poly {
 
@@ -73,11 +73,11 @@ public final class Poly {
 				a[k] = ak;
 			}
 			if (max_da < 1e-10) {
-				Log.message(">> %d\n", iter);
+				Sys.log(">> %d\n", iter);
 				return scaleT;
 			}
 		}
-		Log.message("*** %d\n");
+		Sys.log("*** %d\n");
 
 		return scaleT;
 	}

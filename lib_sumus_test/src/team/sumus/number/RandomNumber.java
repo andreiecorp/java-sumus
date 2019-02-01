@@ -12,7 +12,7 @@ import java.util.Random;
 import org.apache.commons.configuration2.Configuration;
 import org.apache.commons.configuration2.builder.fluent.Configurations;
 
-import team.sumus.Log;
+import team.sumus.Sys;
 
 public class RandomNumber {
 	public final static String fname_test = "test_long_numbers.txt";
@@ -124,8 +124,8 @@ public class RandomNumber {
 
 	public static void main(String[] args) {
 		//
-		Log.message_time("Long Numbers Test Generation\n");
-		Log.message_time(">> START >>\n");
+		Sys.log_time("Long Numbers Test Generation\n");
+		Sys.log_time(">> START >>\n");
 		try {
 			String fname_config = args.length >= 1 ? args[0] : "config_RandomNumberTest.ini";
 			//
@@ -236,9 +236,9 @@ public class RandomNumber {
 			// -----------------------------------------------------------------
 			fout.close();
 		} catch (Exception e) {
-			Log.error(e, "");
+			Sys.log_error(e, "");
 		}
-		Log.message_time("<< FINIS <<\n");
+		Sys.log_time("<< FINIS <<\n");
 	}
 
 	// =========================================================================

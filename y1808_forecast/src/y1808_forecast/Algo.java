@@ -11,7 +11,6 @@ import java.util.List;
 
 import org.apache.commons.configuration2.Configuration;
 
-import team.sumus.Log;
 import team.sumus.maths.Linear;
 
 public class Algo {

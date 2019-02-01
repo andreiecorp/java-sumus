@@ -2,6 +2,9 @@ package y1812_net_distr;
 
 import java.util.Arrays;
 
+/**
+ * Граф "сеть": массив узлов со связями.
+ */
 public class Net {
 	/** узлы сети */
 	public final Node[] nodes;
@@ -18,12 +21,10 @@ public class Net {
 			nodes[i] = new Node(maxLinks);
 	}
 
-	/**
-	 * Очистка сети.
-	 */
-	public void clear() {
+	/** Очистка сети. */
+	public void clear_status() {
 		for (Node node : nodes)
-			node.clear();
+			node.status = 0;
 	}
 
 	/**
@@ -32,8 +33,8 @@ public class Net {
 	 * @return признак "связности" результата
 	 */
 	public boolean connectivity() {
-		for (Node node : nodes)
-			node.status = 0;
+		clear_status();
+		//
 		nodes[0].status = 1;
 		int count_nodes = nodes.length - 1;
 		//
@@ -73,11 +74,8 @@ public class Net {
 		if (mode != 0)
 			return false; // нет такого режима посторения
 
+		clear_status();
 		int nodes_size = nodes.length;
-
-		// 1. очистка
-		for (Node node : nodes)
-			node.clear();
 
 		// 2. построение
 		boolean was_action = true;
@@ -127,9 +125,8 @@ public class Net {
 			}
 		}
 
-		// 5. декоративная сортировка
-		for (Node node : nodes)
-			Arrays.sort(node.links);
+		// 5. декоративная сортировка (нужно устранить лишние ячейки из сортировки)
+		// for (Node node : nodes)	Arrays.sort(node.links);
 
 		return connectivity();
 	}
