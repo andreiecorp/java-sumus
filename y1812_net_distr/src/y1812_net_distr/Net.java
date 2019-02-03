@@ -47,15 +47,16 @@ public class Net {
 					continue;
 				// узел в состоянии
 				node.status = 2;
-				for (Integer j : node.links) {
-					Node nodej = nodes[j];
-					if (nodej.status != 0)
+				for (int i = 0; i < node.linksNumb; i++) {
+					int y = node.links[i];
+					Node node2 = nodes[y];
+					if (node2.status != 0)
 						continue;
 					// проверить количество пройденных узлов
 					if (--count_nodes <= 0)
 						return true;
 					// указать, что узел пройден
-					nodej.status = 1;
+					node2.status = 1;
 					was_action = true;
 				}
 			}
@@ -126,7 +127,13 @@ public class Net {
 		}
 
 		// 5. декоративная сортировка (нужно устранить лишние ячейки из сортировки)
-		// for (Node node : nodes)	Arrays.sort(node.links);
+		for (Node node : nodes) {
+			// заполнение остатка массива
+			for (int i = node.linksNumb; i < node.links.length; i++)
+				node.links[i] = nodes.length;
+			// сортировка
+			Arrays.sort(node.links);
+		}
 
 		return connectivity();
 	}

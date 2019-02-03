@@ -9,7 +9,7 @@ public class TimeEventNet extends TimeEvent {
 	public int xnode;
 
 	/** индекс узла, создавшего событие */
-	public int xgene;
+	public int ynode;
 
 	/**
 	 * Построение события
@@ -24,7 +24,7 @@ public class TimeEventNet extends TimeEvent {
 		//
 		this.code = code;
 		this.xnode = xnode;
-		this.xgene = xgene;
+		this.ynode = xgene;
 	}
 
 	public long time() {
