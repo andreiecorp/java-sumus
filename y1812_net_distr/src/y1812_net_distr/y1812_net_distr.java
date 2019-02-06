@@ -1,7 +1,6 @@
 package y1812_net_distr;
 
 import team.sumus.Sys;
-import team.sumus.config.CfgLoop;
 import team.sumus.config.Config_ini;
 
 public class y1812_net_distr {
@@ -13,8 +12,9 @@ public class y1812_net_distr {
 
 	// =========================================================================
 
-	TimeLine<TimeEventNet> tim = new TimeLine<TimeEventNet>();
+	TimeLine<TimeEventNet> tim = new TimeLine<>();
 	Net net;
+	int distribution_model;
 	//
 	int node_time2process;
 	int node_time2request;
@@ -26,11 +26,35 @@ public class y1812_net_distr {
 
 	public y1812_net_distr(Config_ini cfg) {
 		Sys.root = cfg.get_string("root", ".");
-		String action = cfg.get_string("action", "").toLowerCase();
+		String action = cfg.get_string("action", "?").toLowerCase();
 		if (!action.equals("net_distribution")) {
 			Sys.log("??? unknown action\n");
 			return;
 		}
+		//
+		int net_model = cfg.get_int("net.model", 0);
+		String desc_net_model = "";
+		switch (net_model) {
+		case 0:
+			desc_net_model = "CHAOS";
+			break;
+		default:
+			Sys.log_error(null, "unknown net.model = %d\n", net_model);
+		}
+		//
+		distribution_model = cfg.get_int("distribution.model", 0);
+		String desc_distribution_model = "";
+		switch (distribution_model) {
+		case 0:
+			desc_distribution_model = "First node lock";
+			break;
+		case 1:
+			desc_distribution_model = "First block lock";
+			break;
+		default:
+			Sys.log_error(null, "unknown .model = %d\n", distribution_model);
+		}
+		//
 		Sys.log_name(cfg.get_string("log", action + ".log"));
 		Sys.log_time("\n>> START >> %s\n", action);
 		// ---------------------------------------------------------------------
@@ -38,15 +62,17 @@ public class y1812_net_distr {
 		node_time2request = cfg.get_int("node.time2request", 100);
 		node_time2send_block = cfg.get_int("node.time2send_block", 1000);
 		//
-		int lap_itteratons = cfg.get_int("lap.itteratons", 1);
+		int lap_itteratons = cfg.get_int("lap.iteratons", 1);
 
-		CfgLoop nnumb = new CfgLoop();
-		CfgLoop nlink = new CfgLoop();
+		Config_ini.Loop nnumb = cfg.new Loop();
+		Config_ini.Loop nlink = cfg.new Loop();
 		nnumb.min = 10;
 		nlink.min = 4;
-		nnumb.load(cfg, "node.number");
-		nlink.load(cfg, "node.links");
+		nnumb.load("node.number");
+		nlink.load("node.links");
 		//
+		Sys.log("net.model = %d '%s', distribution.model = %d '%s'\n", net_model, desc_net_model, distribution_model,
+				desc_distribution_model);
 		//
 		Sys.log("\t\tnodes\tlinks\ttime\n");
 		for (int nnod = nnumb.min; nnod <= nnumb.max; nnod = nnumb.next(nnod))
@@ -56,7 +82,7 @@ public class y1812_net_distr {
 				long itrtim = 0;
 				for (int itr = 0; itr < lap_itteratons; itr++) {
 					// построим "новую" сеть
-					if (!net.build(0))
+					if (!net.build(net_model))
 						continue;
 					// подготовка
 					itrcnt++;
@@ -97,24 +123,50 @@ public class y1812_net_distr {
 
 	}
 
-	/** событие "запрос соседей" */
+	/** событие "запрос соседей наличие блока" */
 	public void evt_req() {
 		int x = evt.xnode;
 		Node node = net.nodes[x];
 		if (node.status != 1)
 			return;
 		//
-		int y = evt.ynode;
-		Node node2 = net.nodes[y];
-		if (node2.status != 9)
+		switch (distribution_model) {
+		case 0: {
+			int y = evt.ynode;
+			Node node2 = net.nodes[y];
+			// найден, запросим выполнение
+			long time = Math.max(tim.now, node2.time2ready);
+			time += node_time2send_block;
+			node2.time2ready = time;
+			// выставим завершение
+			time += node_time2process;
+			tim.put(new TimeEventNet(time, 9, x, y));
+			node.status = 2;
 			return;
-		long time = Math.max(tim.now, node2.time2ready);
-		time += node_time2send_block;
-		node2.time2ready = time;
-		//
-		time += node_time2process;
-		tim.put(new TimeEventNet(time, 9, x, y));
-		node.status = 2;
+		}
+
+		case 1: {
+			int y = evt.ynode;
+			Node node2 = net.nodes[y];
+			// найден, проверим готовность
+			if (tim.now < node2.time2ready) {
+				// не готов, перевыпуск запроса
+				tim.put(new TimeEventNet(tim.now + node_time2request, 1, x, y));
+				return;
+			}
+			// готов, запросим выполнение
+			long time = tim.now + node_time2send_block;
+			node2.time2ready = time;
+			// выставим завершение
+			time += node_time2process;
+			tim.put(new TimeEventNet(time, 9, x, y));
+			node.status = 2;
+			return;
+		}
+
+		default:
+			Sys.log_error(null, "unknown distribution.model = %d\n", distribution_model);
+		}
 	}
 
 	/** событие "завершение приёма" */

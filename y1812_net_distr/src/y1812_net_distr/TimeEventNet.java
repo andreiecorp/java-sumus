@@ -3,13 +3,13 @@ package y1812_net_distr;
 public class TimeEventNet extends TimeEvent {
 
 	/** код обработчика события */
-	public int code;
+	public final int code;
 
 	/** индекс узла выполнения события события */
-	public int xnode;
+	public final int xnode;
 
-	/** индекс узла, создавшего событие */
-	public int ynode;
+	/** индекс узла выполнения вызвавшего событие */
+	public final int ynode;
 
 	/**
 	 * Построение события
@@ -17,18 +17,14 @@ public class TimeEventNet extends TimeEvent {
 	 * @param time  актуальный момент выполнения
 	 * @param code  код события
 	 * @param xnode индекс узла выполнения события
-	 * @param xgene индекс узла, создавшего событие
+	 * @param ynode индекс узла вызвавшего событие
 	 */
-	public TimeEventNet(long time, int code, int xnode, int xgene) {
-		this.time = time;
+	public TimeEventNet(long time, int code, int xnode, int ynode) {
+		super(time);
 		//
 		this.code = code;
 		this.xnode = xnode;
-		this.ynode = xgene;
-	}
-
-	public long time() {
-		return time;
+		this.ynode = ynode;
 	}
 
 }

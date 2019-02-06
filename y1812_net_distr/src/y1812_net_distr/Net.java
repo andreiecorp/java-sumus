@@ -2,6 +2,8 @@ package y1812_net_distr;
 
 import java.util.Arrays;
 
+import team.sumus.Sys;
+
 /**
  * Граф "сеть": массив узлов со связями.
  */
@@ -73,7 +75,7 @@ public class Net {
 	 */
 	public boolean build(int mode) {
 		if (mode != 0)
-			return false; // нет такого режима посторения
+			Sys.log_error(null, "%d = unknown net.model\n", mode);
 
 		clear_status();
 		int nodes_size = nodes.length;

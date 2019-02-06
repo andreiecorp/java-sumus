@@ -31,4 +31,51 @@ public class Config_ini {
 	public int get_int(String name, int def) {
 		return ccfg.getInt(name, def);
 	}
+
+	// =========================================================================
+
+	/** Помощь конфигурирования цикла */
+	public class Loop {
+		/** начальное, минимальное значение */
+		public int min;
+
+		/** максимальное значение */
+		public int max;
+
+		/** шаг изменения */
+		public int step;
+
+		/** коэффициент изменения */
+		public int quot = 1;
+
+		public Loop() {
+		}
+
+		public Loop(String name) {
+			load(name);
+		}
+
+		//
+		public void load(String name) {
+			min = get_int(name + ".min", min);
+			max = get_int(name + ".max", max);
+			step = get_int(name + ".step", step);
+			quot = get_int(name + ".quot", quot);
+			//
+			if (max < min)
+				max = min;
+			if (step < 0)
+				step = 0;
+			if (quot < 1)
+				quot = 1;
+			if (next(min) == min)
+				step = 1;
+		}
+
+		public int next(int i) {
+			return i * quot + step;
+		}
+
+	}
+
 }
