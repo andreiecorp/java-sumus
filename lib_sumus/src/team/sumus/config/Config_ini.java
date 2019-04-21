@@ -34,33 +34,49 @@ public class Config_ini {
 
 	// =========================================================================
 
+	static String name_extend(String name, String ext) {
+		if ((name == null) || (name.length() == 0))
+			return "";
+		return name + ext;
+	}
+
+	public class Appl {
+		/** папка расположения файлов приложения */
+		public String folder; //
+		/** назначение приложения */
+		public String action; //
+		/** вариант назначения приложения */
+		public String option; //
+		/** лог-файл приложения */
+		public String log; //
+
+		public Appl load() {
+			final String name = "appl.";
+			folder = get_string(name + "folder", ".");
+			action = get_string(name + "action", "");
+			option = get_string(name + "option", "");
+			log = get_string(name + "log", action + ".log");
+			return this;
+		}
+	}
+
 	/** Помощь конфигурирования цикла */
 	public class Loop {
 		/** начальное, минимальное значение */
 		public int min;
-
 		/** максимальное значение */
 		public int max;
-
 		/** шаг изменения */
 		public int step;
-
 		/** коэффициент изменения */
 		public int quot = 1;
 
-		public Loop() {
-		}
-
-		public Loop(String name) {
-			load(name);
-		}
-
-		//
-		public void load(String name) {
-			min = get_int(name + ".min", min);
-			max = get_int(name + ".max", max);
-			step = get_int(name + ".step", step);
-			quot = get_int(name + ".quot", quot);
+		public Loop load(String name) {
+			name = name_extend(name,".");
+			min = get_int(name + "min", min);
+			max = get_int(name + "max", max);
+			step = get_int(name + "step", step);
+			quot = get_int(name + "quot", quot);
 			//
 			if (max < min)
 				max = min;
@@ -70,6 +86,8 @@ public class Config_ini {
 				quot = 1;
 			if (next(min) == min)
 				step = 1;
+			//
+			return this;
 		}
 
 		public int next(int i) {
