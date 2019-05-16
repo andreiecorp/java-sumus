@@ -9,6 +9,12 @@ import team.sumus.Sys;
 
 public class Config_ini {
 	Configuration ccfg;
+	public String action;
+	public String log;
+
+	public Config_ini(String[] args) {
+		this(args.length >= 1 ? args[0] : null);
+	}
 
 	public Config_ini(String fname) {
 		if (fname == null || fname.length() == 0)
@@ -18,10 +24,11 @@ public class Config_ini {
 		} catch (Exception e) {
 			Sys.log_error(e, null);
 		}
-	}
-
-	public Config_ini(String[] args) {
-		this(args.length >= 1 ? args[0] : null);
+		
+		Sys.root = get_string("root", ".");
+		
+		action = get_string("action", "").toLowerCase();
+		log = get_string("log", "");
 	}
 
 	public String get_string(String name, String def) {
