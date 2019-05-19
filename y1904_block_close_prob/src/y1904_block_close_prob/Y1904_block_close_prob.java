@@ -1,7 +1,7 @@
 package y1904_block_close_prob;
 
+import team.sumus.Config_ini;
 import team.sumus.Sys;
-import team.sumus.config.Config_ini;
 
 public class Y1904_block_close_prob {
 

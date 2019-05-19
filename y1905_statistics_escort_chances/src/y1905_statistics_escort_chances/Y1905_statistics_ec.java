@@ -1,29 +1,31 @@
 package y1905_statistics_escort_chances;
 
 import java.io.BufferedWriter;
-import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.List;
-import java.util.Random;
 import java.util.Set;
 import org.apache.commons.math3.stat.StatUtils;
 
+import team.sumus.Config_ini;
 import team.sumus.Sys;
-import team.sumus.config.Config_ini;
 
 public class Y1905_statistics_ec {
 
 	public static void main(String[] args) {
-		new Y1905_statistics_ec(new Config_ini(args));
+		try {
+			new Y1905_statistics_ec(new Config_ini(args));
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
 	}
 
 	Config_ini cfg;
 
-	Y1905_statistics_ec(Config_ini cfg) {
+	Y1905_statistics_ec(Config_ini cfg) throws IOException {
 		this.cfg = cfg;
 		Sys.log_name(cfg.log);
 		try {
@@ -42,19 +44,24 @@ public class Y1905_statistics_ec {
 		}
 	}
 
-	void do_generate()  {
+	PrintWriter prnStream(String par, String dflt) {
+		try {
+			String fname = cfg.get_string(par, dflt);
+			return new PrintWriter(new BufferedWriter(new FileWriter(fname)));
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	void do_generate() {
 		Sys.log("action: generate\n");
 		//
 		int rounds = cfg.get_int("gen_rounds", 100);
 		int nodes = cfg.get_int("gen_nodes", 5);
-		
-		
-		
+
 		try (PrintWriter prn = prnStream("gen_fout", "gen.txt")) {
 			for (int cnt = 1; cnt <= rounds; cnt++) {
-				
 				int nodeNmbr = Sys.rand.nextInt(nodes);
-				
 				prn.printf("NOD_%d ", nodeNmbr);
 				if (cnt % 10 == 0)
 					prn.println();
@@ -62,10 +69,10 @@ public class Y1905_statistics_ec {
 		}
 	}
 
-	void do_collect() {
-		Log.message("action: collect\n");
+	void do_collect() throws IOException {
+		Sys.log("action: collect\n");
 		try (PrintWriter prn = prnStream("col_fout_1", "col_1.txt")) { // collect input values stream
-			String fnameInp = config.getString("col_finp", "gen.txt");
+			String fnameInp = cfg.get_string("col_finp", "gen.txt");
 			Inp inp = new Inp(fnameInp);
 
 			Hashtable<String, Integer> tbl = new Hashtable<String, Integer>();
@@ -90,7 +97,7 @@ public class Y1905_statistics_ec {
 			for (String itm : itms) {
 				int v = tbl.get(itm);
 				prn.printf("%d\n", v);
-				Log.message("[%s] = %d\n", itm, v);
+				Sys.log("[%s] = %d\n", itm, v);
 				i++;
 				if (i % 10 == 0)
 					prn.println();
@@ -100,7 +107,7 @@ public class Y1905_statistics_ec {
 		try (PrintWriter prn = prnStream("col_fout_2", "col_2.txt")) { // collect input values stream
 			List<Integer> list = new ArrayList<Integer>();
 
-			String fnameInp = config.getString("col_fout_1", "col_1.txt");
+			String fnameInp = cfg.get_string("col_fout_1", "col_1.txt");
 			Inp inp = new Inp(fnameInp);
 
 			while (true) {
@@ -122,16 +129,11 @@ public class Y1905_statistics_ec {
 			double vari = StatUtils.variance(v);
 			double disp = Math.sqrt(vari);
 
-			Log.message("mean       = %f\n", mean);
-			Log.message("variance   = %f\n", vari);
-			Log.message("dispersion = %f\n", disp);
+			Sys.log("mean       = %f\n", mean);
+			Sys.log("variance   = %f\n", vari);
+			Sys.log("dispersion = %f\n", disp);
 		}
 
-	}
-
-	public PrintWriter prnStream(String param, String dflt) throws IOException {
-		String fname = config.getString(param, dflt);
-		return new PrintWriter(new BufferedWriter(new FileWriter(fname)));
 	}
 
 }

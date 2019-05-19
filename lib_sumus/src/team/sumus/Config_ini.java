@@ -1,11 +1,9 @@
-package team.sumus.config;
+package team.sumus;
 
 import java.io.File;
 
 import org.apache.commons.configuration2.Configuration;
 import org.apache.commons.configuration2.builder.fluent.Configurations;
-
-import team.sumus.Sys;
 
 public class Config_ini {
 	Configuration ccfg;
@@ -27,8 +25,8 @@ public class Config_ini {
 		
 		Sys.root = get_string("root", ".");
 		
-		action = get_string("action", "").toLowerCase();
-		log = get_string("log", "");
+//		action = get_string("action", "").toLowerCase();
+//		log = get_string("log", "");
 	}
 
 	public String get_string(String name, String def) {

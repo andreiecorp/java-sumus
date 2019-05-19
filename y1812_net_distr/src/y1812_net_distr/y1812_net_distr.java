@@ -1,7 +1,7 @@
 package y1812_net_distr;
 
+import team.sumus.Config_ini;
 import team.sumus.Sys;
-import team.sumus.config.Config_ini;
 
 public class y1812_net_distr {
 

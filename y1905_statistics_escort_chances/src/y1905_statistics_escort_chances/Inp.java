@@ -9,8 +9,7 @@ public class Inp {
 	int pos = 0;
 
 	public Inp(String fileName) throws IOException {
-		BufferedReader br = new BufferedReader(new FileReader(fileName));
-		try {
+		try (BufferedReader br = new BufferedReader(new FileReader(fileName));) {
 			sb = new StringBuilder();
 			String line = br.readLine();
 
@@ -19,9 +18,6 @@ public class Inp {
 				sb.append(" ");
 				line = br.readLine();
 			}
-
-		} finally {
-			br.close();
 		}
 	}
 
