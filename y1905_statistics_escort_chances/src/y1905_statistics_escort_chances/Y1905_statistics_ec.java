@@ -127,11 +127,11 @@ public class Y1905_statistics_ec {
 			// Arrays.sort(v);
 			double mean = StatUtils.mean(v);
 			double vari = StatUtils.variance(v);
-			double disp = Math.sqrt(vari);
+			double sigm = Math.sqrt(vari);
 
-			Sys.log("mean       = %f\n", mean);
-			Sys.log("variance   = %f\n", vari);
-			Sys.log("dispersion = %f\n", disp);
+			Sys.log("M0    = %f\n", mean);
+			Sys.log("Dx    = %f\n", vari);
+			Sys.log("sigma = %f\n", sigm);
 		}
 
 	}
