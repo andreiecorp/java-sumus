@@ -7,8 +7,8 @@ import org.apache.commons.configuration2.builder.fluent.Configurations;
 
 public class Config_ini {
 	Configuration ccfg;
-	public String action;
-	public String log;
+	String prof = "";
+	String sect = "";
 
 	public Config_ini(String[] args) {
 		this(args.length >= 1 ? args[0] : null);
@@ -22,19 +22,34 @@ public class Config_ini {
 		} catch (Exception e) {
 			Sys.log_error(e, null);
 		}
-		
-		Sys.root = get_string("root", ".");
-		
-//		action = get_string("action", "").toLowerCase();
-//		log = get_string("log", "");
+	}
+	
+	String sname(String s) {
+		return (s == null || s == "") ? "" : s + ".";
 	}
 
-	public String get_string(String name, String def) {
-		return ccfg.getString(name, def);
+	public void set_profile(String s) {
+		prof = s;
 	}
 
-	public int get_int(String name, int def) {
-		return ccfg.getInt(name, def);
+	public void set_section(String s) {
+		sect = s;
+	}
+
+	String pname(String par) {
+		return sname(prof) + sname(sect) + par;
+	}
+
+	public String get_string(String par, String def) {
+		return ccfg.getString(pname(par), def);
+	}
+
+	public int get_int(String par, int def) {
+		return ccfg.getInt(pname(par), def);
+	}
+
+	public long get_long(String par, long def) {
+		return ccfg.getLong(pname(par), def);
 	}
 
 	// =========================================================================
@@ -43,26 +58,6 @@ public class Config_ini {
 		if ((name == null) || (name.length() == 0))
 			return "";
 		return name + ext;
-	}
-
-	public class Appl {
-		/** папка расположения файлов приложения */
-		public String folder; //
-		/** назначение приложения */
-		public String action; //
-		/** вариант назначения приложения */
-		public String option; //
-		/** лог-файл приложения */
-		public String log; //
-
-		public Appl load() {
-			final String name = "appl.";
-			folder = get_string(name + "folder", ".");
-			action = get_string(name + "action", "");
-			option = get_string(name + "option", "");
-			log = get_string(name + "log", action + ".log");
-			return this;
-		}
 	}
 
 	/** Помощь конфигурирования цикла */
@@ -77,7 +72,7 @@ public class Config_ini {
 		public int quot = 1;
 
 		public Loop load(String name) {
-			name = name_extend(name,".");
+			name = name_extend(name, ".");
 			min = get_int(name + "min", min);
 			max = get_int(name + "max", max);
 			step = get_int(name + "step", step);

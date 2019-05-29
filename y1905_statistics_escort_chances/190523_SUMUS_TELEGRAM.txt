@@ -1,0 +1,49 @@
+INIT, block count:88782 Transaction:49 Unique wallet:1
+-----Analysis parameters-------
+All block:86389 Start block:1 End block:86389 Node:20
+-----Participation the master of a node in consensus-----
+MO:4319.45, Dx:481157.45, sigma:693.66
+Delta:  0.10685040919561514
+  1:  2nvqUhCvSB8GoEyW6bxYFWLj6n1P9JTPggffMZmkGmhux4XVZ5    : 2028
+  2:  aabJXes4HUzhMN4GJrYC8SYt8TVbWQws5vX7DWsLYGtUf3RvT     : 2736
+  3:  gWQMp7Td4mJrTTFQReBgGRpTjeyvDbjopnm5WsBA536MU3yjy     : 3579
+  4:  2g9bBozTgJrsFA2XURzEgJMrSYGzfpdMpK8MLcfdekRaPufznc    : 4431
+  5:  2Ewrv9hbtMcxSZmULPNR9m6WiGcd6dZvm5LBpMNZy81sHNXS7H    : 4481
+  6:  2BJV2rLNFcRs84mj4mpxYJiidynWegzHDUE4n2jupS4saf8wky    : 4548
+  7:  sLib1D3BtCmpXr4sQEyyBX57rTAmcKnwKvi7VsZqpnZy3VrVg     : 4551
+  8:  22y5CCuxjqM9dii1LJiVeAuZW62hSQ5TCatwYTPHYEnFwnbHuv    : 4566
+  9:  GB5ykVenvRJoMVvRhbd8d2XDR8Z9arougjAvb3S1254ayeJ5n     : 4568
+ 10:  2KJ89ZGay7PDgtzNdJsWQnWxUn3GpzHhocK5tcx34RBu9GLwo7    : 4584
+ 11:  2Vo7KwGF5AdV1eWQn4xR4esJKVFXNygK9kp7BDSxQ8regS5jVh    : 4598
+ 12:  HrmDRep1R3FdNRRmjd81mASBXnruzHrV96hYix9MYjS2vToWC     : 4608
+ 13:  vr1bh1QQjhjw7mLCSAkq8fzSAbzqRVzqz8VWPDSuxzKHR9ux2     : 4622
+ 14:  oQy6ViWRNzt8W6tYF3mWGL2Sp79ZKjwocroPx4xBDdN17wsYJ     : 4622
+ 15:  yXhLzVnwjN5V1yi7W51v2StBtEBAYjzPCK5F9Dk6BydVpaZ1S     : 4625
+ 16:  ncbhnVCyFYwpFLQEzDPeF3N8isHMMm3TtLTM43GcW6kZiLPst     : 4628
+ 17:  2ge9f15bF4cZze3s47WFBRM9SDx2wTtuSG3vVaR9kMEKHoeFcG    : 4632
+ 18:  2RrANPXZxMufgPZugpvAXPtL3yLbCd4ZtP8N4WynVUTxwtz7a8    : 4646
+ 19:  2cCr56yw65Zdo5U2yNKZfrdBRGb4KafnEcyrAcoz5NGdTMpCBK    : 4661
+ 20:  2nuASR7PS1voK7SDmQaqoZaCUHpqVrp123RUQa5dCrjQnF1ryi    : 4675
+-----Participation the escort of a node in consensus------
+MO:15868.7, Dx:10954605.71, sigma:3309.77
+Delta:  2.6737779115396636
+  1:  aabJXes4HUzhMN4GJrYC8SYt8TVbWQws5vX7DWsLYGtUf3RvT     : 4712
+  2:  2nvqUhCvSB8GoEyW6bxYFWLj6n1P9JTPggffMZmkGmhux4XVZ5    : 8011
+  3:  gWQMp7Td4mJrTTFQReBgGRpTjeyvDbjopnm5WsBA536MU3yjy     : 13610
+  4:  GB5ykVenvRJoMVvRhbd8d2XDR8Z9arougjAvb3S1254ayeJ5n     : 16561
+  5:  sLib1D3BtCmpXr4sQEyyBX57rTAmcKnwKvi7VsZqpnZy3VrVg     : 16565
+  6:  2g9bBozTgJrsFA2XURzEgJMrSYGzfpdMpK8MLcfdekRaPufznc    : 16739
+  7:  2KJ89ZGay7PDgtzNdJsWQnWxUn3GpzHhocK5tcx34RBu9GLwo7    : 16936
+  8:  2RrANPXZxMufgPZugpvAXPtL3yLbCd4ZtP8N4WynVUTxwtz7a8    : 17045
+  9:  2ge9f15bF4cZze3s47WFBRM9SDx2wTtuSG3vVaR9kMEKHoeFcG    : 17123
+ 10:  oQy6ViWRNzt8W6tYF3mWGL2Sp79ZKjwocroPx4xBDdN17wsYJ     : 17152
+ 11:  2cCr56yw65Zdo5U2yNKZfrdBRGb4KafnEcyrAcoz5NGdTMpCBK    : 17174
+ 12:  HrmDRep1R3FdNRRmjd81mASBXnruzHrV96hYix9MYjS2vToWC     : 17208
+ 13:  2nuASR7PS1voK7SDmQaqoZaCUHpqVrp123RUQa5dCrjQnF1ryi    : 17221
+ 14:  22y5CCuxjqM9dii1LJiVeAuZW62hSQ5TCatwYTPHYEnFwnbHuv    : 17239
+ 15:  vr1bh1QQjhjw7mLCSAkq8fzSAbzqRVzqz8VWPDSuxzKHR9ux2     : 17299
+ 16:  ncbhnVCyFYwpFLQEzDPeF3N8isHMMm3TtLTM43GcW6kZiLPst     : 17313
+ 17:  yXhLzVnwjN5V1yi7W51v2StBtEBAYjzPCK5F9Dk6BydVpaZ1S     : 17345
+ 18:  2Vo7KwGF5AdV1eWQn4xR4esJKVFXNygK9kp7BDSxQ8regS5jVh    : 17357
+ 19:  2Ewrv9hbtMcxSZmULPNR9m6WiGcd6dZvm5LBpMNZy81sHNXS7H    : 17374
+ 20:  2BJV2rLNFcRs84mj4mpxYJiidynWegzHDUE4n2jupS4saf8wky    : 17390
