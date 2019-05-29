@@ -1,0 +1,342 @@
+=================================================================
+5/5 без транзакций 1-1000:
+-----Analysis parameters-------
+All block:1000 Start block:1 End block:1000 Node:5
+-----Participation the master of a node in consensus-----
+MO:200.0, Dx:125.2, sigma:11.19
+Delta:  0.04200000000000001
+  1:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 186
+  2:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 195
+  3:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 198
+  4:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 201
+  5:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 220
+-----Participation the escort of a node in consensus------
+MO:800.0, Dx:125.2, sigma:11.19
+Delta:  3.0
+  1:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 780
+  2:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 799
+  3:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 802
+  4:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 805
+  5:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 814
+
+5/5 с транзакциями 1073-2072:
+-----Analysis parameters-------
+All block:1000 Start block:1073 End block:2072 Node:5
+-----Participation the master of a node in consensus-----
+MO:200.0, Dx:51.2, sigma:7.16
+Delta:  0.033999999999999975
+  1:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 190
+  2:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 193
+  3:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 203
+  4:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 207
+  5:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 207
+-----Participation the escort of a node in consensus------
+MO:799.4, Dx:51.44, sigma:7.17
+Delta:  2.997
+  1:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 792
+  2:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 793
+  3:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 796
+  4:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 807
+  5:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 809
+==================================================================
+10/5 без транзакций 1-1000:
+-----Analysis parameters-------
+All block:1000 Start block:1 End block:1000 Node:10
+-----Participation the master of a node in consensus-----
+MO:100.0, Dx:116.8, sigma:10.81
+Delta:  0.08800000000000001
+  1:  2oJDm4PQeCPhDWftazLmWftppBeJLVptt2JScZJ5vYWZiAB4oA    : 79
+  2:  Jb3PXMBA56qzpqSe3TegyvrkAvygWZFK9mHPPN31VMM9kqLHp     : 89
+  3:  EaJGfNSV7yZZ4EDvhEBsms3gGiRWD6airfH194Jfks1ZswCfR     : 92
+  4:  7N7L35duyDqJi5EU9xe9tS3aXBKiJRTWmFctzDR7F3M7ojqFK     : 97
+  5:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 99
+  6:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 101
+  7:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 104
+  8:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 111
+  9:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 113
+ 10:  2bYJM9BbJB2xMSdD63W15T5LKRuJu2sPDUT6NNKBYXjiULGkgf    : 115
+-----Participation the escort of a node in consensus------
+MO:389.4, Dx:435.64, sigma:20.87
+Delta:  2.8940000000000006
+  1:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 350
+  2:  Jb3PXMBA56qzpqSe3TegyvrkAvygWZFK9mHPPN31VMM9kqLHp     : 372
+  3:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 378
+  4:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 379
+  5:  7N7L35duyDqJi5EU9xe9tS3aXBKiJRTWmFctzDR7F3M7ojqFK     : 380
+  6:  EaJGfNSV7yZZ4EDvhEBsms3gGiRWD6airfH194Jfks1ZswCfR     : 387
+  7:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 405
+  8:  2bYJM9BbJB2xMSdD63W15T5LKRuJu2sPDUT6NNKBYXjiULGkgf    : 409
+  9:  2oJDm4PQeCPhDWftazLmWftppBeJLVptt2JScZJ5vYWZiAB4oA    : 414
+ 10:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 420
+
+10/5 с транзакциями 1064-2063:
+-----Analysis parameters-------
+All block:1000 Start block:1064 End block:2063 Node:10
+-----Participation the master of a node in consensus-----
+MO:100.0, Dx:52.0, sigma:7.21
+Delta:  0.06199999999999997
+  1:  Jb3PXMBA56qzpqSe3TegyvrkAvygWZFK9mHPPN31VMM9kqLHp     : 88
+  2:  7N7L35duyDqJi5EU9xe9tS3aXBKiJRTWmFctzDR7F3M7ojqFK     : 89
+  3:  2oJDm4PQeCPhDWftazLmWftppBeJLVptt2JScZJ5vYWZiAB4oA    : 92
+  4:  2bYJM9BbJB2xMSdD63W15T5LKRuJu2sPDUT6NNKBYXjiULGkgf    : 100
+  5:  EaJGfNSV7yZZ4EDvhEBsms3gGiRWD6airfH194Jfks1ZswCfR     : 102
+  6:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 102
+  7:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 106
+  8:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 107
+  9:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 107
+ 10:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 107
+-----Participation the escort of a node in consensus------
+MO:373.6, Dx:424.24, sigma:20.6
+Delta:  2.7359999999999998
+  1:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 342
+  2:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 354
+  3:  2oJDm4PQeCPhDWftazLmWftppBeJLVptt2JScZJ5vYWZiAB4oA    : 363
+  4:  EaJGfNSV7yZZ4EDvhEBsms3gGiRWD6airfH194Jfks1ZswCfR     : 363
+  5:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 368
+  6:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 371
+  7:  2bYJM9BbJB2xMSdD63W15T5LKRuJu2sPDUT6NNKBYXjiULGkgf    : 372
+  8:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 392
+  9:  Jb3PXMBA56qzpqSe3TegyvrkAvygWZFK9mHPPN31VMM9kqLHp     : 395
+ 10:  7N7L35duyDqJi5EU9xe9tS3aXBKiJRTWmFctzDR7F3M7ojqFK     : 416
+==================================================================
+10/10 без транзакций 1-1000:
+-----Analysis parameters-------
+All block:1000 Start block:1 End block:1000 Node:10
+-----Participation the master of a node in consensus-----
+MO:100.0, Dx:148.2, sigma:12.17
+Delta:  0.09600000000000002
+  1:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 80
+  2:  EaJGfNSV7yZZ4EDvhEBsms3gGiRWD6airfH194Jfks1ZswCfR     : 87
+  3:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 95
+  4:  2bYJM9BbJB2xMSdD63W15T5LKRuJu2sPDUT6NNKBYXjiULGkgf    : 96
+  5:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 97
+  6:  Jb3PXMBA56qzpqSe3TegyvrkAvygWZFK9mHPPN31VMM9kqLHp     : 97
+  7:  2oJDm4PQeCPhDWftazLmWftppBeJLVptt2JScZJ5vYWZiAB4oA    : 100
+  8:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 109
+  9:  7N7L35duyDqJi5EU9xe9tS3aXBKiJRTWmFctzDR7F3M7ojqFK     : 117
+ 10:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 122
+-----Participation the escort of a node in consensus------
+MO:762.8, Dx:1190.76, sigma:34.51
+Delta:  6.627999999999999
+  1:  7N7L35duyDqJi5EU9xe9tS3aXBKiJRTWmFctzDR7F3M7ojqFK     : 710
+  2:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 730
+  3:  2oJDm4PQeCPhDWftazLmWftppBeJLVptt2JScZJ5vYWZiAB4oA    : 735
+  4:  EaJGfNSV7yZZ4EDvhEBsms3gGiRWD6airfH194Jfks1ZswCfR     : 738
+  5:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 743
+  6:  Jb3PXMBA56qzpqSe3TegyvrkAvygWZFK9mHPPN31VMM9kqLHp     : 777
+  7:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 779
+  8:  2bYJM9BbJB2xMSdD63W15T5LKRuJu2sPDUT6NNKBYXjiULGkgf    : 793
+  9:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 803
+ 10:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 820
+
+10/10 с транзакциями 2490-3489:
+Часто раунды 1, 2, 3, 5. Жопа.
+-----Analysis parameters-------
+All block:1000 Start block:2490 End block:3489 Node:10
+-----Participation the master of a node in consensus-----
+MO:100.0, Dx:173.4, sigma:13.17
+Delta:  0.11200000000000002
+  1:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 84
+  2:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 88
+  3:  Jb3PXMBA56qzpqSe3TegyvrkAvygWZFK9mHPPN31VMM9kqLHp     : 89
+  4:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 93
+  5:  EaJGfNSV7yZZ4EDvhEBsms3gGiRWD6airfH194Jfks1ZswCfR     : 95
+  6:  2bYJM9BbJB2xMSdD63W15T5LKRuJu2sPDUT6NNKBYXjiULGkgf    : 95
+  7:  7N7L35duyDqJi5EU9xe9tS3aXBKiJRTWmFctzDR7F3M7ojqFK     : 105
+  8:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 107
+  9:  2oJDm4PQeCPhDWftazLmWftppBeJLVptt2JScZJ5vYWZiAB4oA    : 116
+ 10:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 128
+-----Participation the escort of a node in consensus------
+MO:690.9, Dx:585.29, sigma:24.19
+Delta:  5.909000000000001
+  1:  7N7L35duyDqJi5EU9xe9tS3aXBKiJRTWmFctzDR7F3M7ojqFK     : 653
+  2:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 661
+  3:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 668
+  4:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 686
+  5:  2oJDm4PQeCPhDWftazLmWftppBeJLVptt2JScZJ5vYWZiAB4oA    : 690
+  6:  2bYJM9BbJB2xMSdD63W15T5LKRuJu2sPDUT6NNKBYXjiULGkgf    : 691
+  7:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 693
+  8:  EaJGfNSV7yZZ4EDvhEBsms3gGiRWD6airfH194Jfks1ZswCfR     : 721
+  9:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 722
+ 10:  Jb3PXMBA56qzpqSe3TegyvrkAvygWZFK9mHPPN31VMM9kqLHp     : 724
+==================================================================
+15/5 без транзакций 1-1000:
+-----Analysis parameters-------
+All block:1000 Start block:1 End block:1000 Node:15
+-----Participation the master of a node in consensus-----
+MO:66.67, Dx:110.09, sigma:10.49
+Delta:  0.12466666666666665
+  1:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 52
+  2:  7N7L35duyDqJi5EU9xe9tS3aXBKiJRTWmFctzDR7F3M7ojqFK     : 56
+  3:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 57
+  4:  RBDxVKYUubvrXcdNkDEmSw7oTAp37A8YLB9Ktu7vsGkm9n4QK     : 58
+  5:  2bYJM9BbJB2xMSdD63W15T5LKRuJu2sPDUT6NNKBYXjiULGkgf    : 61
+  6:  EaJGfNSV7yZZ4EDvhEBsms3gGiRWD6airfH194Jfks1ZswCfR     : 61
+  7:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 62
+  8:  2oJDm4PQeCPhDWftazLmWftppBeJLVptt2JScZJ5vYWZiAB4oA    : 64
+  9:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 67
+ 10:  Jb3PXMBA56qzpqSe3TegyvrkAvygWZFK9mHPPN31VMM9kqLHp     : 68
+ 11:  REGvZt5aCRLsGqo33YqWeELrfaB5e9X8P6kP56JE5sLUCdymZ     : 71
+ 12:  24PvAvqV9FGKq4U2yZaysymEuaYuvMpzuFSr7Ei3ucC8kPE1VR    : 72
+ 13:  cj916s5kFaL3ssvTmvsCNccmy5WnMHEA8gKZrLr19g3sDdeDe     : 74
+ 14:  czhQaEs5DKqGiAgfEKprkweFBY1vy9RD1FeDqYzXfNoBoTLTt     : 87
+ 15:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 90
+-----Participation the escort of a node in consensus------
+MO:260.53, Dx:231.45, sigma:15.21
+Delta:  2.9080000000000004
+  1:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 240
+  2:  2bYJM9BbJB2xMSdD63W15T5LKRuJu2sPDUT6NNKBYXjiULGkgf    : 240
+  3:  czhQaEs5DKqGiAgfEKprkweFBY1vy9RD1FeDqYzXfNoBoTLTt     : 241
+  4:  2oJDm4PQeCPhDWftazLmWftppBeJLVptt2JScZJ5vYWZiAB4oA    : 253
+  5:  REGvZt5aCRLsGqo33YqWeELrfaB5e9X8P6kP56JE5sLUCdymZ     : 256
+  6:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 256
+  7:  24PvAvqV9FGKq4U2yZaysymEuaYuvMpzuFSr7Ei3ucC8kPE1VR    : 258
+  8:  7N7L35duyDqJi5EU9xe9tS3aXBKiJRTWmFctzDR7F3M7ojqFK     : 259
+  9:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 261
+ 10:  Jb3PXMBA56qzpqSe3TegyvrkAvygWZFK9mHPPN31VMM9kqLHp     : 265
+ 11:  cj916s5kFaL3ssvTmvsCNccmy5WnMHEA8gKZrLr19g3sDdeDe     : 265
+ 12:  EaJGfNSV7yZZ4EDvhEBsms3gGiRWD6airfH194Jfks1ZswCfR     : 268
+ 13:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 271
+ 14:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 272
+ 15:  RBDxVKYUubvrXcdNkDEmSw7oTAp37A8YLB9Ktu7vsGkm9n4QK     : 303
+
+ 15/5 с транзакциями 2184-3183:
+-----Analysis parameters-------
+All block:1000 Start block:2184 End block:3183 Node:15
+-----Participation the master of a node in consensus-----
+MO:66.67, Dx:30.49, sigma:5.52
+Delta:  0.06933333333333334
+  1:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 56
+  2:  REGvZt5aCRLsGqo33YqWeELrfaB5e9X8P6kP56JE5sLUCdymZ     : 56
+  3:  EaJGfNSV7yZZ4EDvhEBsms3gGiRWD6airfH194Jfks1ZswCfR     : 62
+  4:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 63
+  5:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 63
+  6:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 66
+  7:  czhQaEs5DKqGiAgfEKprkweFBY1vy9RD1FeDqYzXfNoBoTLTt     : 66
+  8:  2oJDm4PQeCPhDWftazLmWftppBeJLVptt2JScZJ5vYWZiAB4oA    : 69
+  9:  cj916s5kFaL3ssvTmvsCNccmy5WnMHEA8gKZrLr19g3sDdeDe     : 69
+ 10:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 70
+ 11:  24PvAvqV9FGKq4U2yZaysymEuaYuvMpzuFSr7Ei3ucC8kPE1VR    : 70
+ 12:  7N7L35duyDqJi5EU9xe9tS3aXBKiJRTWmFctzDR7F3M7ojqFK     : 70
+ 13:  Jb3PXMBA56qzpqSe3TegyvrkAvygWZFK9mHPPN31VMM9kqLHp     : 72
+ 14:  2bYJM9BbJB2xMSdD63W15T5LKRuJu2sPDUT6NNKBYXjiULGkgf    : 74
+ 15:  RBDxVKYUubvrXcdNkDEmSw7oTAp37A8YLB9Ktu7vsGkm9n4QK     : 74
+-----Participation the escort of a node in consensus------
+MO:251.27, Dx:63.8, sigma:7.99
+Delta:  2.769000000000001
+  1:  7N7L35duyDqJi5EU9xe9tS3aXBKiJRTWmFctzDR7F3M7ojqFK     : 237
+  2:  2bYJM9BbJB2xMSdD63W15T5LKRuJu2sPDUT6NNKBYXjiULGkgf    : 242
+  3:  czhQaEs5DKqGiAgfEKprkweFBY1vy9RD1FeDqYzXfNoBoTLTt     : 245
+  4:  RBDxVKYUubvrXcdNkDEmSw7oTAp37A8YLB9Ktu7vsGkm9n4QK     : 246
+  5:  24PvAvqV9FGKq4U2yZaysymEuaYuvMpzuFSr7Ei3ucC8kPE1VR    : 246
+  6:  cj916s5kFaL3ssvTmvsCNccmy5WnMHEA8gKZrLr19g3sDdeDe     : 247
+  7:  2oJDm4PQeCPhDWftazLmWftppBeJLVptt2JScZJ5vYWZiAB4oA    : 249
+  8:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 249
+  9:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 251
+ 10:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 253
+ 11:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 255
+ 12:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 258
+ 13:  EaJGfNSV7yZZ4EDvhEBsms3gGiRWD6airfH194Jfks1ZswCfR     : 260
+ 14:  Jb3PXMBA56qzpqSe3TegyvrkAvygWZFK9mHPPN31VMM9kqLHp     : 265
+ 15:  REGvZt5aCRLsGqo33YqWeELrfaB5e9X8P6kP56JE5sLUCdymZ     : 266
+==================================================================
+15/10 без транзакций 1-1000:
+-----Analysis parameters-------
+All block:1000 Start block:1 End block:1000 Node:15
+-----Participation the master of a node in consensus-----
+MO:66.67, Dx:116.49, sigma:10.79
+Delta:  0.14466666666666667
+  1:  2bYJM9BbJB2xMSdD63W15T5LKRuJu2sPDUT6NNKBYXjiULGkgf    : 52
+  2:  EaJGfNSV7yZZ4EDvhEBsms3gGiRWD6airfH194Jfks1ZswCfR     : 53
+  3:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 54
+  4:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 55
+  5:  7N7L35duyDqJi5EU9xe9tS3aXBKiJRTWmFctzDR7F3M7ojqFK     : 58
+  6:  RBDxVKYUubvrXcdNkDEmSw7oTAp37A8YLB9Ktu7vsGkm9n4QK     : 61
+  7:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 64
+  8:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 64
+  9:  24PvAvqV9FGKq4U2yZaysymEuaYuvMpzuFSr7Ei3ucC8kPE1VR    : 70
+ 10:  2oJDm4PQeCPhDWftazLmWftppBeJLVptt2JScZJ5vYWZiAB4oA    : 74
+ 11:  czhQaEs5DKqGiAgfEKprkweFBY1vy9RD1FeDqYzXfNoBoTLTt     : 76
+ 12:  REGvZt5aCRLsGqo33YqWeELrfaB5e9X8P6kP56JE5sLUCdymZ     : 77
+ 13:  cj916s5kFaL3ssvTmvsCNccmy5WnMHEA8gKZrLr19g3sDdeDe     : 77
+ 14:  Jb3PXMBA56qzpqSe3TegyvrkAvygWZFK9mHPPN31VMM9kqLHp     : 77
+ 15:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 88
+-----Participation the escort of a node in consensus------
+MO:554.87, Dx:491.85, sigma:22.18
+Delta:  7.323000000000001
+  1:  czhQaEs5DKqGiAgfEKprkweFBY1vy9RD1FeDqYzXfNoBoTLTt     : 522
+  2:  Jb3PXMBA56qzpqSe3TegyvrkAvygWZFK9mHPPN31VMM9kqLHp     : 525
+  3:  REGvZt5aCRLsGqo33YqWeELrfaB5e9X8P6kP56JE5sLUCdymZ     : 532
+  4:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 536
+  5:  24PvAvqV9FGKq4U2yZaysymEuaYuvMpzuFSr7Ei3ucC8kPE1VR    : 536
+  6:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 543
+  7:  cj916s5kFaL3ssvTmvsCNccmy5WnMHEA8gKZrLr19g3sDdeDe     : 548
+  8:  7N7L35duyDqJi5EU9xe9tS3aXBKiJRTWmFctzDR7F3M7ojqFK     : 560
+  9:  RBDxVKYUubvrXcdNkDEmSw7oTAp37A8YLB9Ktu7vsGkm9n4QK     : 560
+ 10:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 566
+ 11:  2bYJM9BbJB2xMSdD63W15T5LKRuJu2sPDUT6NNKBYXjiULGkgf    : 567
+ 12:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 572
+ 13:  EaJGfNSV7yZZ4EDvhEBsms3gGiRWD6airfH194Jfks1ZswCfR     : 575
+ 14:  2oJDm4PQeCPhDWftazLmWftppBeJLVptt2JScZJ5vYWZiAB4oA    : 576
+ 15:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 605
+
+15/10 с транзакциями 1385-2384:
+-----Analysis parameters-------
+All block:1000 Start block:1385 End block:2384 Node:15
+-----Participation the master of a node in consensus-----
+MO:66.67, Dx:45.29, sigma:6.73
+Delta:  0.08666666666666666
+  1:  2bYJM9BbJB2xMSdD63W15T5LKRuJu2sPDUT6NNKBYXjiULGkgf    : 52
+  2:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 59
+  3:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 59
+  4:  EaJGfNSV7yZZ4EDvhEBsms3gGiRWD6airfH194Jfks1ZswCfR     : 63
+  5:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 63
+  6:  2oJDm4PQeCPhDWftazLmWftppBeJLVptt2JScZJ5vYWZiAB4oA    : 64
+  7:  cj916s5kFaL3ssvTmvsCNccmy5WnMHEA8gKZrLr19g3sDdeDe     : 65
+  8:  REGvZt5aCRLsGqo33YqWeELrfaB5e9X8P6kP56JE5sLUCdymZ     : 65
+  9:  RBDxVKYUubvrXcdNkDEmSw7oTAp37A8YLB9Ktu7vsGkm9n4QK     : 70
+ 10:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 72
+ 11:  Jb3PXMBA56qzpqSe3TegyvrkAvygWZFK9mHPPN31VMM9kqLHp     : 72
+ 12:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 72
+ 13:  7N7L35duyDqJi5EU9xe9tS3aXBKiJRTWmFctzDR7F3M7ojqFK     : 72
+ 14:  czhQaEs5DKqGiAgfEKprkweFBY1vy9RD1FeDqYzXfNoBoTLTt     : 74
+ 15:  24PvAvqV9FGKq4U2yZaysymEuaYuvMpzuFSr7Ei3ucC8kPE1VR    : 78
+-----Participation the escort of a node in consensus------
+MO:512.2, Dx:103.36, sigma:10.17
+Delta:  6.683000000000002
+  1:  2X5hs13GpcJ1ZxuhiwhJzWoqiAAHTNBEauVnthM3PvBpLNiBDt    : 494
+  2:  czhQaEs5DKqGiAgfEKprkweFBY1vy9RD1FeDqYzXfNoBoTLTt     : 495
+  3:  2oJDm4PQeCPhDWftazLmWftppBeJLVptt2JScZJ5vYWZiAB4oA    : 502
+  4:  cj916s5kFaL3ssvTmvsCNccmy5WnMHEA8gKZrLr19g3sDdeDe     : 506
+  5:  jageQTmvaaddTktgix1dbSYbz6RRZoJRwcc8cTShj4uSuXAwm     : 507
+  6:  24PvAvqV9FGKq4U2yZaysymEuaYuvMpzuFSr7Ei3ucC8kPE1VR    : 509
+  7:  Jb3PXMBA56qzpqSe3TegyvrkAvygWZFK9mHPPN31VMM9kqLHp     : 510
+  8:  7N7L35duyDqJi5EU9xe9tS3aXBKiJRTWmFctzDR7F3M7ojqFK     : 513
+  9:  A3i3D5XU83X4HV3YJSWZ8otABWktTRz7iZANs7kYJyc9jjuMM     : 513
+ 10:  RBDxVKYUubvrXcdNkDEmSw7oTAp37A8YLB9Ktu7vsGkm9n4QK     : 516
+ 11:  2bYJM9BbJB2xMSdD63W15T5LKRuJu2sPDUT6NNKBYXjiULGkgf    : 518
+ 12:  p47LRQjo5cqXXy1FPdUQXjvPwHW39VNUsijXRSDfXrukHmuER     : 521
+ 13:  REGvZt5aCRLsGqo33YqWeELrfaB5e9X8P6kP56JE5sLUCdymZ     : 524
+ 14:  aNPecF3KetTii7kRjeFhHRjGogSMBUymw3SQMEKfppj14ycrG     : 526
+ 15:  EaJGfNSV7yZZ4EDvhEBsms3gGiRWD6airfH194Jfks1ZswCfR     : 529
+
+===================================================================
+15/15 без транзакций 1-1000:
+Часто раунды 1, 2, 3. Жопа.
+
+15/15 с транзакциями:
+Часто раунды 1, 2, 3, 5. Жопа.
+
+===================================================================
+20/5 без транзакций 1-1000:
+20/5 с транзакциями:
+===================================================================
+20/10 без транзакций 1-1000:
+20/10 с транзакциями:
+===================================================================
+20/15 без транзакций 1-1000:
+20/15 с транзакциями:
+===================================================================
+20/20 без транзакций 1-1000:
+20/20 с транзакциями:
+===================================================================
