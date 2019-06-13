@@ -23,7 +23,7 @@ public class Config_ini {
 			Sys.log_error(e, null);
 		}
 	}
-	
+
 	String sname(String s) {
 		return (s == null || s == "") ? "" : s + ".";
 	}
@@ -50,6 +50,14 @@ public class Config_ini {
 
 	public long get_long(String par, long def) {
 		return ccfg.getLong(pname(par), def);
+	}
+
+	public float get_float(String par, float def) {
+		return ccfg.getFloat(pname(par), def);
+	}
+
+	public double get_double(String par, double def) {
+		return ccfg.getDouble(pname(par), def);
 	}
 
 	// =========================================================================
