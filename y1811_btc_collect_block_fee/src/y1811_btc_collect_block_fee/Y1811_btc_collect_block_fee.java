@@ -7,6 +7,7 @@ import java.nio.file.Paths;
 import org.apache.commons.configuration2.Configuration;
 import org.apache.commons.configuration2.builder.fluent.Configurations;
 
+import team.sumus.Config_ini;
 import team.sumus.FileExt;
 import team.sumus.Sys;
 import team.sumus.Progress;
@@ -14,7 +15,6 @@ import team.sumus.Progress;
 public class Y1811_btc_collect_block_fee {
 
 	// =========================================================================
-	final static String fn_def_config = "config.ini";
 	final static String fn_log = "y1811_btc_collect_block_fee.log";
 
 	final static String pn_directory = "directory";
@@ -26,7 +26,7 @@ public class Y1811_btc_collect_block_fee {
 
 	public static void main(String[] args) {
 		Sys.log_time(">> START >>\n");
-		String fnameConfig = args.length >= 1 ? args[0] : fn_def_config;
+		String fnameConfig = args.length >= 1 ? args[0] : Config_ini.DEF_CONFIG;
 		try {
 			Configuration config = (new Configurations()).properties(new File(fnameConfig));
 			collect(config);
