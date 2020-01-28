@@ -30,7 +30,7 @@ public class Y2001_btc_statistics {
 			String[] sa_address = address.split("\n");
 //			String[] sa_value = value.split("\n");
 
-			Sys.log("addresses = %d\n", sa_address.length);
+//			Sys.log("addresses = %d\n", sa_address.length);
 //			Sys.log("values = %d\n", sa_value.length);
 
 			Hashtable<String, Integer> table = new Hashtable<String, Integer>();
