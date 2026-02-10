@@ -1,0 +1,16 @@
+{
+	"fname_address": "a_data/address.txt",
+	"fname_value": "a_data/value.txt",
+
+	"index_first_1": 1,
+	"index_last_1": 210000,
+
+	"index_first_2": 210000,
+	"index_last_2": 420000,
+
+	"index_first_3": 420000,
+	"index_last_3": 608930,
+
+	"index_first": 1,
+	"index_last": 210000
+}
